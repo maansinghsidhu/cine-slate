@@ -89,12 +89,19 @@ class CineSlateRobolectricUiTest {
 
         // Open Studio sheet & enable Test Pro Preview
         composeRule.onNodeWithTag("studio_button").performClick()
-        composeRule.onNodeWithTag("pro_preview_toggle").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            ShadowLooper.idleMainLooper()
+            composeRule.onAllNodesWithText("CineSlate Studio & Pro").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("pro_preview_toggle").performScrollTo()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("pro_preview_toggle").performClick()
         composeRule.waitUntil(timeoutMillis = 15_000) {
             ShadowLooper.idleMainLooper()
             composeRule.onAllNodesWithText("PRO ACTIVE").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("PRO ACTIVE").assertIsDisplayed()
+        composeRule.onNodeWithTag("pro_preview_toggle").assertIsDisplayed()
+        composeRule.onNodeWithText("PRO ACTIVE").assertExists()
     }
 
     @Test

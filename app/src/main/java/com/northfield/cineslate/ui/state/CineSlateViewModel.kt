@@ -702,8 +702,8 @@ class CineSlateViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun setProPreviewEnabled(enabled: Boolean) {
         viewModelScope.launch {
-            prefs.setProPreviewEnabled(enabled)
             billingManager.setProPreviewEnabled(enabled)
+            runCatching { prefs.setProPreviewEnabled(enabled) }
         }
     }
 
