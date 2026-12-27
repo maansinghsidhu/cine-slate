@@ -31,15 +31,19 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import com.northfield.cineslate.BuildConfig
 import com.northfield.cineslate.data.billing.EntitlementState
@@ -48,7 +52,7 @@ import com.northfield.cineslate.data.local.ProductionEntity
 import com.northfield.cineslate.data.preferences.ThemePreference
 import com.northfield.cineslate.data.preferences.UserPrefsSnapshot
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalComposeUiApi::class)
 @Composable
 fun StudioProSyncSheet(
     entitlement: EntitlementState,
@@ -81,20 +85,25 @@ fun StudioProSyncSheet(
         onTorchSyncChange(granted)
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 28.dp)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .semantics { testTagsAsResourceId = true },
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             StudioSheetHeader(isPro = entitlement.isPro)
 
             ProEntitlementSection(
                 entitlement = entitlement,
-                proPreviewEnabled = userPrefs.proPreviewEnabled,
+                proPreviewEnabled = entitlement.isPreviewMode,
                 onLaunchPurchase = onLaunchPurchase,
                 onRestorePurchases = onRestorePurchases,
                 onToggleProPreview = onToggleProPreview,

@@ -13,14 +13,10 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 enum class AppTier {
     FREE,
@@ -117,7 +113,6 @@ class PlayBillingEntitlementManager(
 ) : EntitlementRepository,
     PurchasesUpdatedListener {
     private val appContext = context.applicationContext
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val _state = MutableStateFlow(
         EntitlementState(
@@ -383,22 +378,20 @@ class PlayBillingEntitlementManager(
     }
 
     private fun recomputeState(message: String) {
-        scope.launch {
-            val tier = EntitlementPolicy.resolveTier(
-                hasVerifiedPurchase = verifiedPlayPurchase,
-                hasPendingPurchase = pendingPurchase,
-                previewEnabled = previewEnabled,
+        val tier = EntitlementPolicy.resolveTier(
+            hasVerifiedPurchase = verifiedPlayPurchase,
+            hasPendingPurchase = pendingPurchase,
+            previewEnabled = previewEnabled,
+        )
+        _state.update {
+            it.copy(
+                tier = tier,
+                isPlayPurchased = verifiedPlayPurchase,
+                isPreviewMode = previewEnabled && !verifiedPlayPurchase,
+                isPendingPurchase = pendingPurchase,
+                activeProductId = activeSku,
+                statusMessage = message,
             )
-            _state.update {
-                it.copy(
-                    tier = tier,
-                    isPlayPurchased = verifiedPlayPurchase,
-                    isPreviewMode = previewEnabled && !verifiedPlayPurchase,
-                    isPendingPurchase = pendingPurchase,
-                    activeProductId = activeSku,
-                    statusMessage = message,
-                )
-            }
         }
     }
 }
