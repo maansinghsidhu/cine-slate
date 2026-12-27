@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CineSlate</string>
+    <string name="tile_clapper_label">Ciak Digitale</string>
+    <string name="widget_description">Avanzamento riprese, setup camera e avvio Ciak Digitale in 1 tocco.</string>
+    <string name="shortcut_slate_short">Ciak Digitale</string>
+    <string name="shortcut_slate_long">Apri Ciak Digitale</string>
+    <string name="shortcut_optics_short">FoV Lente</string>
+    <string name="shortcut_optics_long">Apri Calcolatore FoV Lente</string>
+    <string name="shortcut_prompter_short">Prompter</string>
+    <string name="shortcut_prompter_long">Apri Teleprompter Script</string>
+
+    <string name="nav_shots">Inquadrature</string>
+    <string name="nav_slate">Ciak</string>
+    <string name="nav_optics">Ottica</string>
+    <string name="nav_prompter">Prompter</string>
+
+    <string name="action_add_shot">Aggiungi Inquadratura</string>
+    <string name="action_parse_script">Analisi Script</string>
+    <string name="action_export_csv">Esporta CSV</string>
+    <string name="action_export_pdf">Ordine di Servizio PDF</string>
+    <string name="action_clap_roll">Clap &amp; Roll</string>
+    <string name="action_cut_log">Taglia e Registra Take</string>
+    <string name="action_roll_prompt">Avvia Prompter</string>
+    <string name="action_pause_prompt">Pausa</string>
+    <string name="action_pip_hud">HUD PiP</string>
+    <string name="action_restore_purchases">Ripristina Acquisti</string>
+    <string name="action_sign_in_google">Accedi con Google</string>
+    <string name="action_sync_now">Sincronizza Riprese</string>
+
+    <string name="tier_free">Livello Gratuito</string>
+    <string name="tier_pro">Pro Attivo</string>
+    <string name="studio_title">CineSlate Studio &amp; Pro</string>
+    <string name="privacy_policy_label">Informativa sulla Privacy e Garanzia Offline</string>
+</resources>

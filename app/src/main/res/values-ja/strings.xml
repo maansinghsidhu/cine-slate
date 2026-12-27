@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CineSlate</string>
+    <string name="tile_clapper_label">デジタルカチンコ</string>
+    <string name="widget_description">撮影進捗、次のカメラ設定、1タップでデジタルカチンコ起動。</string>
+    <string name="shortcut_slate_short">デジタルカチンコ</string>
+    <string name="shortcut_slate_long">デジタルカチンコを開く</string>
+    <string name="shortcut_optics_short">レンズFoV</string>
+    <string name="shortcut_optics_long">レンズFoV計算機を開く</string>
+    <string name="shortcut_prompter_short">プロンプター</string>
+    <string name="shortcut_prompter_long">スクリプトプロンプターを開く</string>
+
+    <string name="nav_shots">ショット</string>
+    <string name="nav_slate">カチンコ</string>
+    <string name="nav_optics">光学</string>
+    <string name="nav_prompter">プロンプター</string>
+
+    <string name="action_add_shot">ショットを追加</string>
+    <string name="action_parse_script">台本分解</string>
+    <string name="action_export_csv">CSVエクスポート</string>
+    <string name="action_export_pdf">PDFコールシート</string>
+    <string name="action_clap_roll">Clap &amp; Roll</string>
+    <string name="action_cut_log">カット＆テイク記録</string>
+    <string name="action_roll_prompt">プロンプター開始</string>
+    <string name="action_pause_prompt">一時停止</string>
+    <string name="action_pip_hud">PiP HUD</string>
+    <string name="action_restore_purchases">購入を復元</string>
+    <string name="action_sign_in_google">Googleでログイン</string>
+    <string name="action_sync_now">撮影を同期</string>
+
+    <string name="tier_free">無料版</string>
+    <string name="tier_pro">Pro有効</string>
+    <string name="studio_title">CineSlate Studio &amp; Pro</string>
+    <string name="privacy_policy_label">プライバシーポリシーとオフライン保証</string>
+</resources>

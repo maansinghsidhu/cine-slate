@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CineSlate</string>
+    <string name="tile_clapper_label">डिजिटल स्लेट</string>
+    <string name="widget_description">शूट प्रगति, अगला कैमरा सेटअप, और 1-टैप डिजिटल स्लेट लॉन्च।</string>
+    <string name="shortcut_slate_short">डिजिटल स्लेट</string>
+    <string name="shortcut_slate_long">डिजिटल स्लेट खोलें</string>
+    <string name="shortcut_optics_short">लेंस FoV</string>
+    <string name="shortcut_optics_long">लेंस FoV कैलकुलेटर खोलें</string>
+    <string name="shortcut_prompter_short">प्रॉम्प्टर</string>
+    <string name="shortcut_prompter_long">स्क्रिप्ट टेलीप्रॉम्प्टर खोलें</string>
+
+    <string name="nav_shots">शॉट</string>
+    <string name="nav_slate">स्लेट</string>
+    <string name="nav_optics">ऑप्टिक्स</string>
+    <string name="nav_prompter">प्रॉम्प्टर</string>
+
+    <string name="action_add_shot">शॉट जोड़ें</string>
+    <string name="action_parse_script">स्क्रिप्ट ब्रेकडाउन</string>
+    <string name="action_export_csv">CSV निर्यात करें</string>
+    <string name="action_export_pdf">PDFकॉल शीट</string>
+    <string name="action_clap_roll">Clap &amp; Roll</string>
+    <string name="action_cut_log">कट और टेक लॉग करें</string>
+    <string name="action_roll_prompt">प्रॉम्प्टर रोल करें</string>
+    <string name="action_pause_prompt">विराम</string>
+    <string name="action_pip_hud">PiP HUD</string>
+    <string name="action_restore_purchases">खरीद पुनर्स्थापित करें</string>
+    <string name="action_sign_in_google">Google से साइन इन करें</string>
+    <string name="action_sync_now">शूट सिंक करें</string>
+
+    <string name="tier_free">मुफ्त टियर</string>
+    <string name="tier_pro">प्रो सक्रिय</string>
+    <string name="studio_title">CineSlate Studio &amp; Pro</string>
+    <string name="privacy_policy_label">गोपनीयता नीति और ऑफ़लाइन गारंटी</string>
+</resources>

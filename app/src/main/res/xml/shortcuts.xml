@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_slate_tile"
+        android:shortcutId="open_slate"
+        android:shortcutLongLabel="@string/shortcut_slate_long"
+        android:shortcutShortLabel="@string/shortcut_slate_short">
+        <intent
+            android:action="com.northfield.cineslate.action.LAUNCH_SLATE"
+            android:targetClass="com.northfield.cineslate.MainActivity"
+            android:targetPackage="com.northfield.cineslate" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_slate_tile"
+        android:shortcutId="open_optics"
+        android:shortcutLongLabel="@string/shortcut_optics_long"
+        android:shortcutShortLabel="@string/shortcut_optics_short">
+        <intent
+            android:action="com.northfield.cineslate.action.LAUNCH_OPTICS"
+            android:targetClass="com.northfield.cineslate.MainActivity"
+            android:targetPackage="com.northfield.cineslate" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_slate_tile"
+        android:shortcutId="open_prompter"
+        android:shortcutLongLabel="@string/shortcut_prompter_long"
+        android:shortcutShortLabel="@string/shortcut_prompter_short">
+        <intent
+            android:action="com.northfield.cineslate.action.LAUNCH_PROMPTER"
+            android:targetClass="com.northfield.cineslate.MainActivity"
+            android:targetPackage="com.northfield.cineslate" />
+    </shortcut>
+</shortcuts>

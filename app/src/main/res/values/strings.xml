@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CineSlate</string>
+    <string name="tile_clapper_label">Digital Slate</string>
+    <string name="widget_description">Active shoot progress, next camera setup, and 1-tap Digital Clapperboard launch.</string>
+    <string name="shortcut_slate_short">Digital Slate</string>
+    <string name="shortcut_slate_long">Open Digital Clapperboard</string>
+    <string name="shortcut_optics_short">Lens FoV</string>
+    <string name="shortcut_optics_long">Open Lens FoV Calculator</string>
+    <string name="shortcut_prompter_short">Prompter</string>
+    <string name="shortcut_prompter_long">Open Script Teleprompter</string>
+
+    <string name="nav_shots">Shots</string>
+    <string name="nav_slate">Slate</string>
+    <string name="nav_optics">Optics</string>
+    <string name="nav_prompter">Prompter</string>
+
+    <string name="action_add_shot">Add Shot</string>
+    <string name="action_parse_script">Script Breakdown</string>
+    <string name="action_export_csv">Export CSV</string>
+    <string name="action_export_pdf">PDF Call Sheet</string>
+    <string name="action_clap_roll">Clap &amp; Roll</string>
+    <string name="action_cut_log">Cut &amp; Log Take</string>
+    <string name="action_roll_prompt">Roll Prompt</string>
+    <string name="action_pause_prompt">Pause</string>
+    <string name="action_pip_hud">PiP HUD</string>
+    <string name="action_restore_purchases">Restore Purchases</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+    <string name="action_sync_now">Sync Shoot Now</string>
+
+    <string name="tier_free">Free Tier</string>
+    <string name="tier_pro">Pro Active</string>
+    <string name="studio_title">CineSlate Studio &amp; Pro</string>
+    <string name="privacy_policy_label">Privacy Policy &amp; Offline Guarantee</string>
+</resources>
