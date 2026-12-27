@@ -278,9 +278,7 @@ private fun SlateRollSceneTakeRow(
             value = takeNumber.toString().padStart(2, '0'),
             ink = if (isFlashing) Color(0xFF111318) else CinePalette.DarkRecRed,
             isFlashing = isFlashing,
-            modifier = Modifier
-                .weight(1f)
-                .testTag("slate_take_value"),
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -311,6 +309,7 @@ private fun SlateCell(
             color = ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            modifier = if (label == "TAKE") Modifier.testTag("slate_take_value") else Modifier,
         )
     }
 }
