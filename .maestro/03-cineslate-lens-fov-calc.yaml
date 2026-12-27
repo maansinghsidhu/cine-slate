@@ -1,0 +1,43 @@
+appId: com.northfield.cineslate
+---
+- launchApp:
+    appId: com.northfield.cineslate
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "nav_optics"
+    timeout: 15000
+- tapOn:
+    id: "nav_optics"
+- extendedWaitUntil:
+    visible:
+      id: "optics_fov_canvas"
+    timeout: 8000
+- takeScreenshot: "03-optics-initial"
+- scrollUntilVisible:
+    element:
+      id: "lens_chip_50"
+    direction: DOWN
+- tapOn:
+    id: "lens_chip_50"
+- scrollUntilVisible:
+    element:
+      id: "optics_hfov_value"
+    direction: UP
+- assertVisible:
+    id: "optics_hfov_value"
+- tapOn:
+    id: "studio_button"
+- extendedWaitUntil:
+    visible: "CineSlate Studio & Pro"
+    timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: "pro_preview_toggle"
+    direction: DOWN
+- tapOn:
+    id: "pro_preview_toggle"
+- extendedWaitUntil:
+    visible: "PRO ACTIVE"
+    timeout: 8000
+- takeScreenshot: "03-optics-and-pro-preview"
