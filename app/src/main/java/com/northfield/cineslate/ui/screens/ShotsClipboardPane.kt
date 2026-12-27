@@ -110,47 +110,10 @@ fun ShotsClipboardPane(
 
         if (shots.isEmpty()) {
             item(key = "empty_shots") {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Movie,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(36.dp),
-                        )
-                        Text(
-                            text = stringResource(R.string.shots_empty_title),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Text(
-                            text = stringResource(R.string.shots_empty_body),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Button(onClick = onAddShotClick) {
-                                Text(stringResource(R.string.shots_add_first))
-                            }
-                            OutlinedButton(onClick = onOpenBreakdownClick) {
-                                Text(stringResource(R.string.shots_parse_script))
-                            }
-                        }
-                    }
-                }
+                EmptyShotsCard(
+                    onAddShotClick = onAddShotClick,
+                    onOpenBreakdownClick = onOpenBreakdownClick,
+                )
             }
         } else {
             itemsIndexed(
@@ -172,36 +135,96 @@ fun ShotsClipboardPane(
 
     val toDelete = pendingDeleteShot
     if (toDelete != null) {
-        AlertDialog(
-            onDismissRequest = { pendingDeleteShot = null },
-            title = { Text(stringResource(R.string.dialog_delete_shot_title, toDelete.sceneCode)) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.dialog_delete_shot_body,
-                        toDelete.title,
-                        toDelete.shotSize,
-                        toDelete.lensMm,
-                    ),
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        onDeleteShot(toDelete.id)
-                        pendingDeleteShot = null
-                    },
-                ) {
-                    Text(stringResource(R.string.action_delete))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingDeleteShot = null }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
+        DeleteShotConfirmDialog(
+            shot = toDelete,
+            onDismiss = { pendingDeleteShot = null },
+            onConfirm = {
+                onDeleteShot(toDelete.id)
+                pendingDeleteShot = null
             },
         )
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EmptyShotsCard(
+    onAddShotClick: () -> Unit,
+    onOpenBreakdownClick: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Movie,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(36.dp),
+            )
+            Text(
+                text = stringResource(R.string.shots_empty_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(R.string.shots_empty_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(onClick = onAddShotClick) {
+                    Text(stringResource(R.string.shots_add_first))
+                }
+                OutlinedButton(onClick = onOpenBreakdownClick) {
+                    Text(stringResource(R.string.shots_parse_script))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeleteShotConfirmDialog(
+    shot: ShotEntity,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.dialog_delete_shot_title, shot.sceneCode)) },
+        text = {
+            Text(
+                stringResource(
+                    R.string.dialog_delete_shot_body,
+                    shot.title,
+                    shot.shotSize,
+                    shot.lensMm,
+                ),
+            )
+        },
+        confirmButton = {
+            Button(onClick = onConfirm) {
+                Text(stringResource(R.string.action_delete))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -235,33 +258,11 @@ private fun ClipboardSummaryCard(
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = production?.title ?: stringResource(R.string.shots_loading),
-                        style = MaterialTheme.typography.titleLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = "${production?.cameraBody ?: "Cinema"} · Dir: ${production?.director?.ifBlank { "—" } ?: "—"}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                TextButton(
-                    onClick = onNewProductionClick,
-                    modifier = Modifier.testTag("new_shoot_button"),
-                ) {
-                    Text(stringResource(if (isPro) R.string.shots_new_shoot_pro else R.string.shots_new_shoot))
-                }
-            }
+            ClipboardSummaryHeader(
+                production = production,
+                isPro = isPro,
+                onNewProductionClick = onNewProductionClick,
+            )
 
             LinearProgressIndicator(
                 progress = { progress },
@@ -288,56 +289,108 @@ private fun ClipboardSummaryCard(
                 )
             }
 
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(
-                    onClick = onAddShotClick,
-                    modifier = Modifier.testTag("add_shot_button"),
-                ) {
-                    Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.action_add_shot))
-                }
-                FilledTonalButton(
-                    onClick = onOpenBreakdownClick,
-                    modifier = Modifier.testTag("ai_breakdown_button"),
-                ) {
-                    Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        stringResource(
-                            if (isPro) R.string.action_gemini_breakdown else R.string.action_parse_script,
-                        ),
-                    )
-                }
-                OutlinedButton(
-                    onClick = onExportCsvClick,
-                    modifier = Modifier.testTag("export_csv_button"),
-                ) {
-                    Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.action_export_csv))
-                }
-                OutlinedButton(
-                    onClick = onExportPdfClick,
-                    modifier = Modifier.testTag("export_pdf_button"),
-                ) {
-                    Icon(Icons.Outlined.Description, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        stringResource(
-                            if (isPro) R.string.action_export_pdf_pro else R.string.action_export_pdf_locked,
-                        ),
-                    )
-                }
-            }
+            ClipboardSummaryActionsRow(
+                isPro = isPro,
+                onAddShotClick = onAddShotClick,
+                onOpenBreakdownClick = onOpenBreakdownClick,
+                onExportCsvClick = onExportCsvClick,
+                onExportPdfClick = onExportPdfClick,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ClipboardSummaryHeader(
+    production: ProductionEntity?,
+    isPro: Boolean,
+    onNewProductionClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = production?.title ?: stringResource(R.string.shots_loading),
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = "${production?.cameraBody ?: "Cinema"} · Dir: ${production?.director?.ifBlank { "—" } ?: "—"}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        TextButton(
+            onClick = onNewProductionClick,
+            modifier = Modifier.testTag("new_shoot_button"),
+        ) {
+            Text(stringResource(if (isPro) R.string.shots_new_shoot_pro else R.string.shots_new_shoot))
         }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ClipboardSummaryActionsRow(
+    isPro: Boolean,
+    onAddShotClick: () -> Unit,
+    onOpenBreakdownClick: () -> Unit,
+    onExportCsvClick: () -> Unit,
+    onExportPdfClick: () -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Button(
+            onClick = onAddShotClick,
+            modifier = Modifier.testTag("add_shot_button"),
+        ) {
+            Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(stringResource(R.string.action_add_shot))
+        }
+        FilledTonalButton(
+            onClick = onOpenBreakdownClick,
+            modifier = Modifier.testTag("ai_breakdown_button"),
+        ) {
+            Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(
+                stringResource(
+                    if (isPro) R.string.action_gemini_breakdown else R.string.action_parse_script,
+                ),
+            )
+        }
+        OutlinedButton(
+            onClick = onExportCsvClick,
+            modifier = Modifier.testTag("export_csv_button"),
+        ) {
+            Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(stringResource(R.string.action_export_csv))
+        }
+        OutlinedButton(
+            onClick = onExportPdfClick,
+            modifier = Modifier.testTag("export_pdf_button"),
+        ) {
+            Icon(Icons.Outlined.Description, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(
+                stringResource(
+                    if (isPro) R.string.action_export_pdf_pro else R.string.action_export_pdf_locked,
+                ),
+            )
+        }
+    }
+}
+
 @Composable
 private fun ShotClipboardCard(
     shot: ShotEntity,
@@ -374,107 +427,134 @@ private fun ShotClipboardCard(
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                IconButton(
-                    onClick = onToggleComplete,
-                    modifier = Modifier.testTag("shot_toggle_${shot.id}"),
-                ) {
-                    Icon(
-                        imageVector = if (shot.isCompleted) {
-                            Icons.Outlined.CheckCircle
-                        } else {
-                            Icons.Outlined.RadioButtonUnchecked
-                        },
-                        contentDescription = if (shot.isCompleted) "Mark shot incomplete" else "Mark shot completed",
-                        tint = if (shot.isCompleted) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
-                }
+            ShotClipboardCardHeader(shot = shot, onToggleComplete = onToggleComplete)
+            ShotClipboardCardFooter(
+                shot = shot,
+                canMoveUp = canMoveUp,
+                canMoveDown = canMoveDown,
+                onMoveUp = onMoveUp,
+                onMoveDown = onMoveDown,
+                onDeleteRequest = onDeleteRequest,
+            )
+        }
+    }
+}
 
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = MaterialTheme.shapes.small,
-                ) {
-                    Text(
-                        text = shot.sceneCode,
-                        style = monoMetricStyle(sizeSp = 13, bold = true),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    )
-                }
+@Composable
+private fun ShotClipboardCardHeader(
+    shot: ShotEntity,
+    onToggleComplete: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        IconButton(
+            onClick = onToggleComplete,
+            modifier = Modifier.testTag("shot_toggle_${shot.id}"),
+        ) {
+            Icon(
+                imageVector = if (shot.isCompleted) {
+                    Icons.Outlined.CheckCircle
+                } else {
+                    Icons.Outlined.RadioButtonUnchecked
+                },
+                contentDescription = if (shot.isCompleted) "Mark shot incomplete" else "Mark shot completed",
+                tint = if (shot.isCompleted) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+        }
 
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = shot.title,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            textDecoration = if (shot.isCompleted) TextDecoration.LineThrough else null,
-                        ),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (shot.framingNote.isNotBlank()) {
-                        Text(
-                            text = shot.framingNote,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
+        Surface(
+            color = MaterialTheme.colorScheme.primaryContainer,
+            shape = MaterialTheme.shapes.small,
+        ) {
+            Text(
+                text = shot.sceneCode,
+                style = monoMetricStyle(sizeSp = 13, bold = true),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            )
+        }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                FlowRow(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    AssistChip(onClick = {}, label = { Text(shot.shotSize, style = MaterialTheme.typography.labelMedium) })
-                    AssistChip(onClick = {}, label = { Text("${shot.lensMm}mm", style = MaterialTheme.typography.labelMedium) })
-                    AssistChip(onClick = {}, label = { Text(shot.movement, style = MaterialTheme.typography.labelMedium) })
-                    AssistChip(onClick = {}, label = { Text("${shot.estMinutes}m", style = MaterialTheme.typography.labelMedium) })
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(
-                        onClick = onMoveUp,
-                        enabled = canMoveUp,
-                        modifier = Modifier.testTag("shot_move_up_${shot.id}"),
-                    ) {
-                        Icon(Icons.Outlined.ArrowUpward, contentDescription = "Move shot up")
-                    }
-                    IconButton(
-                        onClick = onMoveDown,
-                        enabled = canMoveDown,
-                        modifier = Modifier.testTag("shot_move_down_${shot.id}"),
-                    ) {
-                        Icon(Icons.Outlined.ArrowDownward, contentDescription = "Move shot down")
-                    }
-                    IconButton(
-                        onClick = onDeleteRequest,
-                        modifier = Modifier.testTag("shot_delete_${shot.id}"),
-                    ) {
-                        Icon(Icons.Outlined.Delete, contentDescription = "Delete shot")
-                    }
-                }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = shot.title,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    textDecoration = if (shot.isCompleted) TextDecoration.LineThrough else null,
+                ),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (shot.framingNote.isNotBlank()) {
+                Text(
+                    text = shot.framingNote,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class, ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ShotClipboardCardFooter(
+    shot: ShotEntity,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+    onDeleteRequest: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FlowRow(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            AssistChip(onClick = {}, label = { Text(shot.shotSize, style = MaterialTheme.typography.labelMedium) })
+            AssistChip(onClick = {}, label = { Text("${shot.lensMm}mm", style = MaterialTheme.typography.labelMedium) })
+            AssistChip(onClick = {}, label = { Text(shot.movement, style = MaterialTheme.typography.labelMedium) })
+            AssistChip(onClick = {}, label = { Text("${shot.estMinutes}m", style = MaterialTheme.typography.labelMedium) })
+        }
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(
+                onClick = onMoveUp,
+                enabled = canMoveUp,
+                modifier = Modifier.testTag("shot_move_up_${shot.id}"),
+            ) {
+                Icon(Icons.Outlined.ArrowUpward, contentDescription = "Move shot up")
+            }
+            IconButton(
+                onClick = onMoveDown,
+                enabled = canMoveDown,
+                modifier = Modifier.testTag("shot_move_down_${shot.id}"),
+            ) {
+                Icon(Icons.Outlined.ArrowDownward, contentDescription = "Move shot down")
+            }
+            IconButton(
+                onClick = onDeleteRequest,
+                modifier = Modifier.testTag("shot_delete_${shot.id}"),
+            ) {
+                Icon(Icons.Outlined.Delete, contentDescription = "Delete shot")
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AddShotDialog(
     onDismiss: () -> Unit,
@@ -501,76 +581,22 @@ fun AddShotDialog(
         modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.dialog_add_shot_title)) },
         text = {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .semantics { testTagsAsResourceId = true },
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = sceneCode,
-                        onValueChange = { sceneCode = it },
-                        label = { Text(stringResource(R.string.field_scene)) },
-                        singleLine = true,
-                        modifier = Modifier
-                            .weight(0.4f)
-                            .testTag("dialog_shot_scene"),
-                    )
-                    OutlinedTextField(
-                        value = lensText,
-                        onValueChange = { lensText = it.filter { ch -> ch.isDigit() } },
-                        label = { Text(stringResource(R.string.field_lens_mm)) },
-                        singleLine = true,
-                        modifier = Modifier
-                            .weight(0.3f)
-                            .testTag("dialog_shot_lens"),
-                    )
-                    OutlinedTextField(
-                        value = minutesText,
-                        onValueChange = { minutesText = it.filter { ch -> ch.isDigit() } },
-                        label = { Text(stringResource(R.string.field_est_min)) },
-                        singleLine = true,
-                        modifier = Modifier.weight(0.3f),
-                    )
-                }
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    label = { Text(stringResource(R.string.field_shot_description)) },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("dialog_shot_title"),
-                )
-                Text(stringResource(R.string.label_shot_size), style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("EWS", "WS", "MS", "MCU", "CU", "ECU", "OTS").forEach { size ->
-                        FilterChip(
-                            selected = shotSize == size,
-                            onClick = { shotSize = size },
-                            label = { Text(size) },
-                        )
-                    }
-                }
-                Text(stringResource(R.string.label_movement), style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("STATIC", "DOLLY", "STEADICAM", "HANDHELD", "PAN", "TILT").forEach { mv ->
-                        FilterChip(
-                            selected = movement == mv,
-                            onClick = { movement = mv },
-                            label = { Text(mv) },
-                        )
-                    }
-                }
-                OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it },
-                    label = { Text(stringResource(R.string.field_framing_note)) },
-                    maxLines = 3,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            AddShotDialogFields(
+                sceneCode = sceneCode,
+                lensText = lensText,
+                minutesText = minutesText,
+                title = title,
+                shotSize = shotSize,
+                movement = movement,
+                note = note,
+                onSceneChange = { sceneCode = it },
+                onLensChange = { lensText = it.filter { ch -> ch.isDigit() } },
+                onMinutesChange = { minutesText = it.filter { ch -> ch.isDigit() } },
+                onTitleChange = { title = it },
+                onShotSizeChange = { shotSize = it },
+                onMovementChange = { movement = it },
+                onNoteChange = { note = it },
+            )
         },
         confirmButton = {
             Button(
@@ -594,6 +620,88 @@ fun AddShotDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalComposeUiApi::class)
+@Composable
+private fun AddShotDialogFields(
+    sceneCode: String,
+    lensText: String,
+    minutesText: String,
+    title: String,
+    shotSize: String,
+    movement: String,
+    note: String,
+    onSceneChange: (String) -> Unit,
+    onLensChange: (String) -> Unit,
+    onMinutesChange: (String) -> Unit,
+    onTitleChange: (String) -> Unit,
+    onShotSizeChange: (String) -> Unit,
+    onMovementChange: (String) -> Unit,
+    onNoteChange: (String) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .verticalScroll(rememberScrollState())
+            .semantics { testTagsAsResourceId = true },
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = sceneCode,
+                onValueChange = onSceneChange,
+                label = { Text(stringResource(R.string.field_scene)) },
+                singleLine = true,
+                modifier = Modifier
+                    .weight(0.4f)
+                    .testTag("dialog_shot_scene"),
+            )
+            OutlinedTextField(
+                value = lensText,
+                onValueChange = onLensChange,
+                label = { Text(stringResource(R.string.field_lens_mm)) },
+                singleLine = true,
+                modifier = Modifier
+                    .weight(0.3f)
+                    .testTag("dialog_shot_lens"),
+            )
+            OutlinedTextField(
+                value = minutesText,
+                onValueChange = onMinutesChange,
+                label = { Text(stringResource(R.string.field_est_min)) },
+                singleLine = true,
+                modifier = Modifier.weight(0.3f),
+            )
+        }
+        OutlinedTextField(
+            value = title,
+            onValueChange = onTitleChange,
+            label = { Text(stringResource(R.string.field_shot_description)) },
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("dialog_shot_title"),
+        )
+        Text(stringResource(R.string.label_shot_size), style = MaterialTheme.typography.labelMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("EWS", "WS", "MS", "MCU", "CU", "ECU", "OTS").forEach { size ->
+                FilterChip(selected = shotSize == size, onClick = { onShotSizeChange(size) }, label = { Text(size) })
+            }
+        }
+        Text(stringResource(R.string.label_movement), style = MaterialTheme.typography.labelMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("STATIC", "DOLLY", "STEADICAM", "HANDHELD", "PAN", "TILT").forEach { mv ->
+                FilterChip(selected = movement == mv, onClick = { onMovementChange(mv) }, label = { Text(mv) })
+            }
+        }
+        OutlinedTextField(
+            value = note,
+            onValueChange = onNoteChange,
+            label = { Text(stringResource(R.string.field_framing_note)) },
+            maxLines = 3,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -725,25 +833,32 @@ fun ScriptBreakdownModalSheet(
                 )
             }
             state.suggestions.forEach { item ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                ) {
-                    Column(modifier = Modifier.padding(10.dp)) {
-                        Text(
-                            text = "${item.sceneCode} · ${item.shotSize} ${item.lensMm}mm · ${item.movement} (${item.estMinutes}m)",
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                        Text(text = item.title, style = MaterialTheme.typography.titleSmall)
-                        if (item.framingNote.isNotBlank()) {
-                            Text(
-                                text = item.framingNote,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
+                BreakdownSuggestionCard(item = item)
+            }
+        }
+    }
+}
+
+@Composable
+private fun BreakdownSuggestionCard(
+    item: com.northfield.cineslate.ui.state.BreakdownShotSuggestion,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Column(modifier = Modifier.padding(10.dp)) {
+            Text(
+                text = "${item.sceneCode} · ${item.shotSize} ${item.lensMm}mm · ${item.movement} (${item.estMinutes}m)",
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Text(text = item.title, style = MaterialTheme.typography.titleSmall)
+            if (item.framingNote.isNotBlank()) {
+                Text(
+                    text = item.framingNote,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

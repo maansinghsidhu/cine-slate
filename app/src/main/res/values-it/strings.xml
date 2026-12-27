@@ -51,7 +51,7 @@
     <string name="breakdown_title_pro">Analisi Sceneggiatura Gemini 2.5 Flash</string>
     <string name="breakdown_title_free">Analisi Sceneggiatura Fountain</string>
     <string name="breakdown_desc_pro">Utilizza Firebase AI Logic (gemini-2.5-flash) online o parser Fountain deterministico offline.</string>
-    <string name="breakdown_desc_free">Il parser Fountain offline estrae intestazioni di scena, copertura personaggi e indicazioni di camera. Passa a Pro per l'analisi semantica con Gemini 2.5 Flash.</string>
+    <string name="breakdown_desc_free">Il parser Fountain offline estrae intestazioni di scena, copertura personaggi e indicazioni di camera. Passa a Pro per l\'analisi semantica con Gemini 2.5 Flash.</string>
     <string name="field_breakdown_input">Incolla Estratto Sceneggiatura / Fountain</string>
     <string name="action_analyzing">Analisi in corso...</string>
     <string name="action_analyze_scene">Analizza Scena</string>
@@ -88,7 +88,7 @@
     <string name="prompter_edit_script">Modifica Sceneggiatura</string>
     <string name="action_roll_prompt">Avvia Gobbo</string>
     <string name="action_pause_prompt">Pausa</string>
-    <string name="action_cue_top">Torna all'Inizio</string>
+    <string name="action_cue_top">Torna all\'Inizio</string>
     <string name="chip_mirror_x">Specchio X</string>
     <string name="chip_flip_y">Capovolgi Y</string>
     <string name="action_pip_hud">HUD PiP</string>

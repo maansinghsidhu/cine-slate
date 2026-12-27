@@ -50,9 +50,9 @@
     <string name="action_create_shoot">Créer le tournage</string>
     <string name="breakdown_title_pro">Découpage de script Gemini 2.5 Flash</string>
     <string name="breakdown_title_free">Découpage de script Fountain</string>
-    <string name="breakdown_desc_pro">Utilise Firebase AI Logic (gemini-2.5-flash) en ligne ou l'analyseur Fountain déterministe hors ligne.</string>
-    <string name="breakdown_desc_free">L'analyseur Fountain hors ligne extrait les en-têtes de scène, la couverture des personnages et les indications de caméra. Passez à Pro pour un découpage sémantique des objectifs avec Gemini 2.5 Flash.</string>
-    <string name="field_breakdown_input">Coller l'extrait de script / Fountain</string>
+    <string name="breakdown_desc_pro">Utilise Firebase AI Logic (gemini-2.5-flash) en ligne ou l\'analyseur Fountain déterministe hors ligne.</string>
+    <string name="breakdown_desc_free">L\'analyseur Fountain hors ligne extrait les en-têtes de scène, la couverture des personnages et les indications de caméra. Passez à Pro pour un découpage sémantique des objectifs avec Gemini 2.5 Flash.</string>
+    <string name="field_breakdown_input">Coller l\'extrait de script / Fountain</string>
     <string name="action_analyzing">Analyse en cours...</string>
     <string name="action_analyze_scene">Analyser la scène</string>
     <string name="action_append_shots">Ajouter %1$d plans</string>
@@ -76,7 +76,7 @@
     <string name="optics_sensor_gate">Fenêtre de capteur caméra</string>
     <string name="optics_custom_sensor_pro">+ Capteur personnalisé</string>
     <string name="optics_custom_sensor_locked">+ Personnalisé (Pro)</string>
-    <string name="optics_aspect_guide">Guide de format d'image</string>
+    <string name="optics_aspect_guide">Guide de format d\'image</string>
     <string name="optics_anamorphic">Désanamorphose</string>
     <string name="dialog_custom_sensor_title">Ajouter un capteur personnalisé</string>
     <string name="field_sensor_name">Nom de la caméra / fenêtre</string>
@@ -101,8 +101,8 @@
     <string name="action_owned">Possédé</string>
     <string name="action_upgrade">Mettre à niveau</string>
     <string name="action_restore_purchases">Restaurer les achats</string>
-    <string name="label_test_pro_preview">Tester l'aperçu Pro</string>
-    <string name="cloud_offline_notice">Build local hors ligne (configuration Firebase absente dans la CI d'aperçu).</string>
+    <string name="label_test_pro_preview">Tester l\'aperçu Pro</string>
+    <string name="cloud_offline_notice">Build local hors ligne (configuration Firebase absente dans la CI d\'aperçu).</string>
     <string name="cloud_optional_notice" formatted="false">Les outils de base fonctionnent 100% hors ligne. Connectez-vous en option pour synchroniser vos tournages Pro.</string>
     <string name="action_sync_now">Synchroniser le tournage</string>
     <string name="action_sign_out">Se déconnecter</string>

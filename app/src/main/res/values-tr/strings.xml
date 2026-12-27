@@ -5,16 +5,16 @@
     <string name="tile_clapper_label">Dijital Clapper</string>
     <string name="widget_description">Aktif çekim ilerlemesi, sonraki kamera kurulumu ve tek dokunuşla Dijital Clapper başlatma.</string>
     <string name="shortcut_slate_short">Dijital Clapper</string>
-    <string name="shortcut_slate_long">Dijital Clapperboard'u Aç</string>
+    <string name="shortcut_slate_long">Dijital Clapperboard\'u Aç</string>
     <string name="shortcut_optics_short">Lens FoV</string>
     <string name="shortcut_optics_long">Lens FoV Hesaplayıcıyı Aç</string>
     <string name="shortcut_prompter_short">Prompter</string>
-    <string name="shortcut_prompter_long">Senaryo Teleprompter'ını Aç</string>
+    <string name="shortcut_prompter_long">Senaryo Teleprompter\'ını Aç</string>
     <string name="nav_shots">Planlar</string>
     <string name="nav_slate">Clapper</string>
     <string name="nav_optics">Optik</string>
     <string name="nav_prompter">Prompter</string>
-    <string name="cd_open_studio">Studio Pro'yu Aç ve Ayarları Senkronize Et</string>
+    <string name="cd_open_studio">Studio Pro\'yu Aç ve Ayarları Senkronize Et</string>
     <string name="badge_pro">PRO</string>
     <string name="badge_free">ÜCRETSİZ</string>
     <string name="shots_loading">Prodüksiyon Yükleniyor...</string>
@@ -51,7 +51,7 @@
     <string name="breakdown_title_pro">Gemini 2.5 Flash Senaryo Dağılımı</string>
     <string name="breakdown_title_free">Fountain Senaryo Dağılımı</string>
     <string name="breakdown_desc_pro">Çevrimiçi Firebase AI Logic (gemini-2.5-flash) veya çevrimdışı deterministik Fountain ayrıştırıcısı kullanır.</string>
-    <string name="breakdown_desc_free">Çevrimdışı Fountain ayrıştırıcısı sahne başlıklarını, karakter kapsamını ve kamera ipuçlarını çıkarır. Gemini 2.5 Flash ile semantik lens analizi için Pro'ya yükseltin.</string>
+    <string name="breakdown_desc_free">Çevrimdışı Fountain ayrıştırıcısı sahne başlıklarını, karakter kapsamını ve kamera ipuçlarını çıkarır. Gemini 2.5 Flash ile semantik lens analizi için Pro\'ya yükseltin.</string>
     <string name="field_breakdown_input">Senaryo / Fountain Alıntısını Yapıştır</string>
     <string name="action_analyzing">Analiz Ediliyor...</string>
     <string name="action_analyze_scene">Sahneye Analiz Yap</string>
@@ -86,7 +86,7 @@
     <string name="action_save_sensor">Sensörü Kaydet</string>
     <string name="prompter_save_stage">Kaydet ve Hazırla</string>
     <string name="prompter_edit_script">Senaryoyu Düzenle</string>
-    <string name="action_roll_prompt">Prompter'ı Başlat</string>
+    <string name="action_roll_prompt">Prompter\'ı Başlat</string>
     <string name="action_pause_prompt">Duraklat</string>
     <string name="action_cue_top">Başa Dön</string>
     <string name="chip_mirror_x">Ayna X</string>
@@ -102,7 +102,7 @@
     <string name="action_upgrade">Yükselt</string>
     <string name="action_restore_purchases">Satın Alımları Geri Yükle</string>
     <string name="label_test_pro_preview">Pro Önizlemeyi Test Et</string>
-    <string name="cloud_offline_notice">Çevrimdışı yerel derleme (önizleme CI'ında Firebase yapılandırması yok).</string>
+    <string name="cloud_offline_notice">Çevrimdışı yerel derleme (önizleme CI\'ında Firebase yapılandırması yok).</string>
     <string name="cloud_optional_notice" formatted="false">Temel araçlar %100 çevrimdışı çalışır. Pro çekimleri cihazlar arasında senkronize etmek için isteğe bağlı giriş yapın.</string>
     <string name="action_sync_now">Çekimi Şimdi Senkronize Et</string>
     <string name="action_sign_out">Çıkış Yap</string>
@@ -110,7 +110,7 @@
     <string name="section_productions_backups">Prodüksiyonlar &amp; Yerel Yedekler</string>
     <string name="action_export_json">JSON Yedeğini Dışa Aktar</string>
     <string name="action_import_json">JSON İçe Aktar</string>
-    <string name="field_import_json">Çekim Yedek JSON'ını Yapıştır</string>
+    <string name="field_import_json">Çekim Yedek JSON\'ını Yapıştır</string>
     <string name="action_restore_shoot">Çekimi Geri Yükle</string>
     <string name="section_monitor_hardware">Monitör &amp; Donanım</string>
     <string name="pref_dynamic_color">Material You Dinamik Renk</string>

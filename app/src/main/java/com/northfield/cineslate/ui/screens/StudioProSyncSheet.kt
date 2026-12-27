@@ -96,239 +96,326 @@ fun StudioProSyncSheet(
                 .semantics { testTagsAsResourceId = true },
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(stringResource(R.string.studio_title), style = MaterialTheme.typography.headlineSmall)
-                Surface(
-                    color = if (entitlement.isPro) {
-                        MaterialTheme.colorScheme.secondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerHigh
-                    },
-                    shape = MaterialTheme.shapes.small,
-                ) {
-                    Text(
-                        text = stringResource(if (entitlement.isPro) R.string.tier_pro else R.string.tier_free),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (entitlement.isPro) {
-                            MaterialTheme.colorScheme.onSecondaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    )
-                }
-            }
-
-            if (entitlement.isPendingPurchase) {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
-                ) {
-                    Text(
-                        text = stringResource(R.string.billing_pending_notice),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(12.dp),
-                    )
-                }
-            }
-
-            Text(
-                text = entitlement.statusMessage,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            entitlement.offers.forEach { offer ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (offer.isBestValue) {
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainer
-                        },
-                    ),
-                    border = BorderStroke(
-                        width = if (offer.isBestValue) 2.dp else 1.dp,
-                        color = if (offer.isBestValue) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.outlineVariant
-                        },
-                    ),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = if (offer.isBestValue) "${offer.title} · BEST VALUE" else offer.title,
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            Text(
-                                text = "${offer.formattedPrice} ${offer.cadenceLabel}",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.secondary,
-                            )
-                        }
-                        Button(
-                            onClick = { onLaunchPurchase(offer.productId) },
-                            enabled = !entitlement.isPlayPurchased,
-                        ) {
-                            Text(
-                                stringResource(
-                                    if (entitlement.isPlayPurchased) R.string.action_owned else R.string.action_upgrade,
-                                ),
-                            )
-                        }
-                    }
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OutlinedButton(onClick = onRestorePurchases) {
-                    Text(stringResource(R.string.action_restore_purchases))
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.label_test_pro_preview), style = MaterialTheme.typography.labelMedium)
-                    Spacer(Modifier.width(8.dp))
-                    Switch(
-                        checked = userPrefs.proPreviewEnabled,
-                        onCheckedChange = onToggleProPreview,
-                        modifier = Modifier.testTag("pro_preview_toggle"),
-                    )
-                }
-            }
-
-            HorizontalDivider()
-
-            Text("Optional Cloud Sync (${cloudAuthState.databaseId})", style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = if (!cloudAuthState.isFirebaseProvisioned) {
-                    stringResource(R.string.cloud_offline_notice)
-                } else if (cloudAuthState.isSignedIn) {
-                    "Signed in: ${cloudAuthState.email ?: cloudAuthState.uid} · Tenant ${cloudAuthState.tenantId}"
-                } else {
-                    stringResource(R.string.cloud_optional_notice)
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (cloudAuthState.isSignedIn) {
-                    Button(onClick = onSyncNow) { Text(stringResource(R.string.action_sync_now)) }
-                    OutlinedButton(onClick = onSignOutCloud) { Text(stringResource(R.string.action_sign_out)) }
-                } else {
-                    OutlinedButton(onClick = onSignInGoogle) { Text(stringResource(R.string.action_sign_in_google)) }
-                }
-            }
-            Text(
-                text = "Status: ${userPrefs.lastSyncLabel}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.secondary,
+            StudioTierHeaderSection(
+                entitlement = entitlement,
+                proPreviewEnabled = userPrefs.proPreviewEnabled,
+                onLaunchPurchase = onLaunchPurchase,
+                onRestorePurchases = onRestorePurchases,
+                onToggleProPreview = onToggleProPreview,
             )
 
             HorizontalDivider()
 
-            Text(stringResource(R.string.section_productions_backups), style = MaterialTheme.typography.titleMedium)
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                productions.forEach { prod ->
-                    FilterChip(
-                        selected = prod.id == activeProductionId,
-                        onClick = { onSelectProduction(prod.id) },
-                        label = { Text(prod.title) },
-                    )
-                }
-            }
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedButton(onClick = onExportBackupJson) { Text(stringResource(R.string.action_export_json)) }
-                OutlinedButton(onClick = { showImportBox = !showImportBox }) {
-                    Text(stringResource(R.string.action_import_json))
-                }
-            }
-            if (showImportBox) {
-                OutlinedTextField(
-                    value = importJsonText,
-                    onValueChange = { importJsonText = it },
-                    label = { Text(stringResource(R.string.field_import_json)) },
-                    minLines = 3,
-                    maxLines = 6,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Button(
-                    onClick = {
-                        onImportBackupJson(importJsonText)
-                        showImportBox = false
-                        importJsonText = ""
-                    },
-                ) {
-                    Text(stringResource(R.string.action_restore_shoot))
-                }
-            }
+            StudioCloudSyncSection(
+                cloudAuthState = cloudAuthState,
+                lastSyncLabel = userPrefs.lastSyncLabel,
+                onSignInGoogle = onSignInGoogle,
+                onSignOutCloud = onSignOutCloud,
+                onSyncNow = onSyncNow,
+            )
 
             HorizontalDivider()
 
-            Text(stringResource(R.string.section_monitor_hardware), style = MaterialTheme.typography.titleMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ThemePreference.entries.forEach { pref ->
-                    FilterChip(
-                        selected = userPrefs.themePreference == pref,
-                        onClick = { onThemeChange(pref) },
-                        label = { Text(pref.label) },
-                    )
-                }
-            }
-            SettingSwitchRow(
-                label = stringResource(R.string.pref_dynamic_color),
-                checked = userPrefs.useDynamicColor,
-                onCheckedChange = onDynamicColorChange,
-            )
-            SettingSwitchRow(
-                label = stringResource(R.string.pref_haptic_clap),
-                checked = userPrefs.hapticClapEnabled,
-                onCheckedChange = onHapticClapChange,
-            )
-            SettingSwitchRow(
-                label = stringResource(R.string.pref_torch_sync),
-                checked = userPrefs.torchSyncEnabled,
-                onCheckedChange = { wantEnable ->
-                    if (wantEnable) {
-                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                    } else {
-                        onTorchSyncChange(false)
-                    }
+            StudioBackupsSection(
+                productions = productions,
+                activeProductionId = activeProductionId,
+                showImportBox = showImportBox,
+                importJsonText = importJsonText,
+                onSelectProduction = onSelectProduction,
+                onExportBackupJson = onExportBackupJson,
+                onToggleImportBox = { showImportBox = !showImportBox },
+                onImportJsonChange = { importJsonText = it },
+                onRestoreBackup = {
+                    onImportBackupJson(importJsonText)
+                    showImportBox = false
+                    importJsonText = ""
                 },
             )
 
-            TextButton(
-                onClick = {
+            HorizontalDivider()
+
+            StudioHardwareSection(
+                userPrefs = userPrefs,
+                onThemeChange = onThemeChange,
+                onDynamicColorChange = onDynamicColorChange,
+                onHapticClapChange = onHapticClapChange,
+                onRequestTorchEnable = { cameraPermissionLauncher.launch(Manifest.permission.CAMERA) },
+                onDisableTorch = { onTorchSyncChange(false) },
+                onOpenPrivacyPolicy = {
                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PRIVACY_POLICY_URL))
                     runCatching { context.startActivity(intent) }
                 },
+            )
+        }
+    }
+}
+
+@Composable
+private fun StudioTierHeaderSection(
+    entitlement: EntitlementState,
+    proPreviewEnabled: Boolean,
+    onLaunchPurchase: (String) -> Unit,
+    onRestorePurchases: () -> Unit,
+    onToggleProPreview: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.studio_title), style = MaterialTheme.typography.headlineSmall)
+        Surface(
+            color = if (entitlement.isPro) {
+                MaterialTheme.colorScheme.secondaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            },
+            shape = MaterialTheme.shapes.small,
+        ) {
+            Text(
+                text = stringResource(if (entitlement.isPro) R.string.tier_pro else R.string.tier_free),
+                style = MaterialTheme.typography.labelLarge,
+                color = if (entitlement.isPro) {
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            )
+        }
+    }
+
+    if (entitlement.isPendingPurchase) {
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+        ) {
+            Text(
+                text = stringResource(R.string.billing_pending_notice),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(12.dp),
+            )
+        }
+    }
+
+    Text(
+        text = entitlement.statusMessage,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+    entitlement.offers.forEach { offer ->
+        StudioOfferCard(
+            offer = offer,
+            isPlayPurchased = entitlement.isPlayPurchased,
+            onLaunchPurchase = onLaunchPurchase,
+        )
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OutlinedButton(onClick = onRestorePurchases) {
+            Text(stringResource(R.string.action_restore_purchases))
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.label_test_pro_preview), style = MaterialTheme.typography.labelMedium)
+            Spacer(Modifier.width(8.dp))
+            Switch(
+                checked = proPreviewEnabled,
+                onCheckedChange = onToggleProPreview,
+                modifier = Modifier.testTag("pro_preview_toggle"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun StudioOfferCard(
+    offer: com.northfield.cineslate.data.billing.ProOfferDisplay,
+    isPlayPurchased: Boolean,
+    onLaunchPurchase: (String) -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = if (offer.isBestValue) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainer
+            },
+        ),
+        border = BorderStroke(
+            width = if (offer.isBestValue) 2.dp else 1.dp,
+            color = if (offer.isBestValue) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            },
+        ),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = if (offer.isBestValue) "${offer.title} · BEST VALUE" else offer.title,
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = "${offer.formattedPrice} ${offer.cadenceLabel}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            }
+            Button(
+                onClick = { onLaunchPurchase(offer.productId) },
+                enabled = !isPlayPurchased,
             ) {
-                Text(stringResource(R.string.privacy_policy_label))
+                Text(
+                    stringResource(
+                        if (isPlayPurchased) R.string.action_owned else R.string.action_upgrade,
+                    ),
+                )
             }
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StudioCloudSyncSection(
+    cloudAuthState: CloudAuthState,
+    lastSyncLabel: String,
+    onSignInGoogle: () -> Unit,
+    onSignOutCloud: () -> Unit,
+    onSyncNow: () -> Unit,
+) {
+    Text("Optional Cloud Sync (${cloudAuthState.databaseId})", style = MaterialTheme.typography.titleMedium)
+    Text(
+        text = if (!cloudAuthState.isFirebaseProvisioned) {
+            stringResource(R.string.cloud_offline_notice)
+        } else if (cloudAuthState.isSignedIn) {
+            "Signed in: ${cloudAuthState.email ?: cloudAuthState.uid} · Tenant ${cloudAuthState.tenantId}"
+        } else {
+            stringResource(R.string.cloud_optional_notice)
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (cloudAuthState.isSignedIn) {
+            Button(onClick = onSyncNow) { Text(stringResource(R.string.action_sync_now)) }
+            OutlinedButton(onClick = onSignOutCloud) { Text(stringResource(R.string.action_sign_out)) }
+        } else {
+            OutlinedButton(onClick = onSignInGoogle) { Text(stringResource(R.string.action_sign_in_google)) }
+        }
+    }
+    Text(
+        text = "Status: $lastSyncLabel",
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.secondary,
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StudioBackupsSection(
+    productions: List<ProductionEntity>,
+    activeProductionId: Long,
+    showImportBox: Boolean,
+    importJsonText: String,
+    onSelectProduction: (Long) -> Unit,
+    onExportBackupJson: () -> Unit,
+    onToggleImportBox: () -> Unit,
+    onImportJsonChange: (String) -> Unit,
+    onRestoreBackup: () -> Unit,
+) {
+    Text(stringResource(R.string.section_productions_backups), style = MaterialTheme.typography.titleMedium)
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        productions.forEach { prod ->
+            FilterChip(
+                selected = prod.id == activeProductionId,
+                onClick = { onSelectProduction(prod.id) },
+                label = { Text(prod.title) },
+            )
+        }
+    }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedButton(onClick = onExportBackupJson) { Text(stringResource(R.string.action_export_json)) }
+        OutlinedButton(onClick = onToggleImportBox) {
+            Text(stringResource(R.string.action_import_json))
+        }
+    }
+    if (showImportBox) {
+        OutlinedTextField(
+            value = importJsonText,
+            onValueChange = onImportJsonChange,
+            label = { Text(stringResource(R.string.field_import_json)) },
+            minLines = 3,
+            maxLines = 6,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Button(onClick = onRestoreBackup) {
+            Text(stringResource(R.string.action_restore_shoot))
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StudioHardwareSection(
+    userPrefs: UserPrefsSnapshot,
+    onThemeChange: (ThemePreference) -> Unit,
+    onDynamicColorChange: (Boolean) -> Unit,
+    onHapticClapChange: (Boolean) -> Unit,
+    onRequestTorchEnable: () -> Unit,
+    onDisableTorch: () -> Unit,
+    onOpenPrivacyPolicy: () -> Unit,
+) {
+    Text(stringResource(R.string.section_monitor_hardware), style = MaterialTheme.typography.titleMedium)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ThemePreference.entries.forEach { pref ->
+            FilterChip(
+                selected = userPrefs.themePreference == pref,
+                onClick = { onThemeChange(pref) },
+                label = { Text(pref.label) },
+            )
+        }
+    }
+    SettingSwitchRow(
+        label = stringResource(R.string.pref_dynamic_color),
+        checked = userPrefs.useDynamicColor,
+        onCheckedChange = onDynamicColorChange,
+    )
+    SettingSwitchRow(
+        label = stringResource(R.string.pref_haptic_clap),
+        checked = userPrefs.hapticClapEnabled,
+        onCheckedChange = onHapticClapChange,
+    )
+    SettingSwitchRow(
+        label = stringResource(R.string.pref_torch_sync),
+        checked = userPrefs.torchSyncEnabled,
+        onCheckedChange = { wantEnable ->
+            if (wantEnable) onRequestTorchEnable() else onDisableTorch()
+        },
+    )
+    TextButton(onClick = onOpenPrivacyPolicy) {
+        Text(stringResource(R.string.privacy_policy_label))
     }
 }
 

@@ -98,26 +98,12 @@ fun CineSlateRoot(
     val isPipActive by viewModel.isPipActive.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
-
-    LaunchedEffect(statusBanner) {
-        val msg = statusBanner ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(msg)
-        viewModel.clearStatusBanner()
-    }
-
-    LaunchedEffect(pendingShare) {
-        val payload = pendingShare ?: return@LaunchedEffect
-        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-            type = payload.mimeType
-            putExtra(Intent.EXTRA_STREAM, payload.uri)
-            putExtra(Intent.EXTRA_SUBJECT, payload.title)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        runCatching {
-            context.startActivity(Intent.createChooser(shareIntent, payload.title))
-        }
-        viewModel.clearPendingShare()
-    }
+    CineSlateSideEffects(
+        viewModel = viewModel,
+        statusBanner = statusBanner,
+        pendingShare = pendingShare,
+        snackbarHostState = snackbarHostState,
+    )
 
     val (activeSensor, fovCalc, dofCalc) = remember(opticsState, allSensors) {
         viewModel.computeCurrentOptics()
@@ -140,273 +126,378 @@ fun CineSlateRoot(
                     onSaveScript = viewModel::saveScriptDocument,
                 )
             } else {
-                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                    val isSplitPane = maxWidth >= 600.dp
-
-                    Scaffold(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .windowInsetsPadding(WindowInsets.safeDrawing),
-                        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-                        topBar = {
-                            FieldClipboardTopStrip(
-                                productionTitle = activeProduction?.title ?: stringResource(R.string.app_name),
-                                rollSceneTake = "${slateState.roll}/${slateState.scene}/T${slateState.takeNumber}",
-                                isPro = entitlement.isPro,
-                                onOpenStudio = { viewModel.setShowStudioSheet(true) },
-                            )
-                        },
-                        bottomBar = {
-                            AnimatedVisibility(visible = !isSplitPane) {
-                                NavigationBar {
-                                    NavigationBarItem(
-                                        selected = activeTab == FieldClipboardTab.SHOTS,
-                                        onClick = { viewModel.selectTab(FieldClipboardTab.SHOTS) },
-                                        icon = { Icon(Icons.Outlined.FormatListBulleted, contentDescription = null) },
-                                        label = { Text(stringResource(R.string.nav_shots)) },
-                                        modifier = Modifier.testTag("nav_shots"),
-                                    )
-                                    NavigationBarItem(
-                                        selected = activeTab == FieldClipboardTab.SLATE,
-                                        onClick = { viewModel.selectTab(FieldClipboardTab.SLATE) },
-                                        icon = { Icon(Icons.Outlined.MovieCreation, contentDescription = null) },
-                                        label = { Text(stringResource(R.string.nav_slate)) },
-                                        modifier = Modifier.testTag("nav_slate"),
-                                    )
-                                    NavigationBarItem(
-                                        selected = activeTab == FieldClipboardTab.OPTICS,
-                                        onClick = { viewModel.selectTab(FieldClipboardTab.OPTICS) },
-                                        icon = { Icon(Icons.Outlined.CameraAlt, contentDescription = null) },
-                                        label = { Text(stringResource(R.string.nav_optics)) },
-                                        modifier = Modifier.testTag("nav_optics"),
-                                    )
-                                    NavigationBarItem(
-                                        selected = activeTab == FieldClipboardTab.PROMPTER,
-                                        onClick = { viewModel.selectTab(FieldClipboardTab.PROMPTER) },
-                                        icon = { Icon(Icons.Outlined.Subtitles, contentDescription = null) },
-                                        label = { Text(stringResource(R.string.nav_prompter)) },
-                                        modifier = Modifier.testTag("nav_prompter"),
-                                    )
-                                }
-                            }
-                        },
-                    ) { innerPadding ->
-                        if (isSplitPane) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(innerPadding),
-                            ) {
-                                ShotsClipboardPane(
-                                    production = activeProduction,
-                                    shots = shots,
-                                    scheduleSummary = scheduleSummary,
-                                    isPro = entitlement.isPro,
-                                    onAddShotClick = { viewModel.setShowAddShotDialog(true) },
-                                    onNewProductionClick = { viewModel.setShowNewProductionDialog(true) },
-                                    onOpenBreakdownClick = { viewModel.openBreakdownSheet(true) },
-                                    onExportCsvClick = viewModel::exportShotListCsv,
-                                    onExportPdfClick = viewModel::exportCallSheetPdf,
-                                    onToggleShotCompleted = viewModel::toggleShotCompleted,
-                                    onMoveShot = viewModel::moveShot,
-                                    onDeleteShot = viewModel::deleteShot,
-                                    modifier = Modifier
-                                        .weight(0.46f)
-                                        .fillMaxHeight(),
-                                )
-                                VerticalDivider()
-                                Column(
-                                    modifier = Modifier
-                                        .weight(0.54f)
-                                        .fillMaxHeight(),
-                                ) {
-                                    val rightTabs = listOf(
-                                        FieldClipboardTab.SLATE,
-                                        FieldClipboardTab.OPTICS,
-                                        FieldClipboardTab.PROMPTER,
-                                    )
-                                    val selectedRight = if (activeTab == FieldClipboardTab.SHOTS) {
-                                        FieldClipboardTab.SLATE
-                                    } else {
-                                        activeTab
-                                    }
-                                    SingleChoiceSegmentedButtonRow(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                                    ) {
-                                        rightTabs.forEachIndexed { idx, tab ->
-                                            val labelRes = when (tab) {
-                                                FieldClipboardTab.SLATE -> R.string.nav_slate
-                                                FieldClipboardTab.OPTICS -> R.string.nav_optics
-                                                FieldClipboardTab.PROMPTER -> R.string.nav_prompter
-                                                FieldClipboardTab.SHOTS -> R.string.nav_shots
-                                            }
-                                            SegmentedButton(
-                                                selected = selectedRight == tab,
-                                                onClick = { viewModel.selectTab(tab) },
-                                                shape = SegmentedButtonDefaults.itemShape(
-                                                    index = idx,
-                                                    count = rightTabs.size,
-                                                ),
-                                            ) {
-                                                Text(stringResource(labelRes))
-                                            }
-                                        }
-                                    }
-                                    when (selectedRight) {
-                                        FieldClipboardTab.OPTICS -> OpticsHudPane(
-                                            opticsState = opticsState,
-                                            sensors = allSensors,
-                                            activeSensor = activeSensor,
-                                            fov = fovCalc,
-                                            dof = dofCalc,
-                                            isPro = entitlement.isPro,
-                                            onUpdateOptics = viewModel::updateOptics,
-                                            onAddCustomSensor = viewModel::addCustomSensor,
-                                            modifier = Modifier.weight(1f),
-                                        )
-                                        FieldClipboardTab.PROMPTER -> TeleprompterPane(
-                                            scriptDoc = activeScript,
-                                            isPipActive = false,
-                                            onEnterPipClick = onEnterPipRequested,
-                                            onSaveScript = viewModel::saveScriptDocument,
-                                            modifier = Modifier.weight(1f),
-                                        )
-                                        else -> DigitalSlatePane(
-                                            production = activeProduction,
-                                            slateState = slateState,
-                                            takes = takes,
-                                            hapticClapEnabled = userPrefs.hapticClapEnabled,
-                                            isPro = entitlement.isPro,
-                                            onClapClick = viewModel::clapSlate,
-                                            onUpdateMeta = viewModel::updateSlateMeta,
-                                            onToggleTakeCircled = viewModel::toggleTakeCircled,
-                                            onDeleteTake = viewModel::deleteTake,
-                                            onExportAleClick = viewModel::exportTakesAle,
-                                            modifier = Modifier.weight(1f),
-                                        )
-                                    }
-                                }
-                            }
-                        } else {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(innerPadding),
-                            ) {
-                                when (activeTab) {
-                                    FieldClipboardTab.SHOTS -> ShotsClipboardPane(
-                                        production = activeProduction,
-                                        shots = shots,
-                                        scheduleSummary = scheduleSummary,
-                                        isPro = entitlement.isPro,
-                                        onAddShotClick = { viewModel.setShowAddShotDialog(true) },
-                                        onNewProductionClick = { viewModel.setShowNewProductionDialog(true) },
-                                        onOpenBreakdownClick = { viewModel.openBreakdownSheet(true) },
-                                        onExportCsvClick = viewModel::exportShotListCsv,
-                                        onExportPdfClick = viewModel::exportCallSheetPdf,
-                                        onToggleShotCompleted = viewModel::toggleShotCompleted,
-                                        onMoveShot = viewModel::moveShot,
-                                        onDeleteShot = viewModel::deleteShot,
-                                    )
-                                    FieldClipboardTab.SLATE -> DigitalSlatePane(
-                                        production = activeProduction,
-                                        slateState = slateState,
-                                        takes = takes,
-                                        hapticClapEnabled = userPrefs.hapticClapEnabled,
-                                        isPro = entitlement.isPro,
-                                        onClapClick = viewModel::clapSlate,
-                                        onUpdateMeta = viewModel::updateSlateMeta,
-                                        onToggleTakeCircled = viewModel::toggleTakeCircled,
-                                        onDeleteTake = viewModel::deleteTake,
-                                        onExportAleClick = viewModel::exportTakesAle,
-                                    )
-                                    FieldClipboardTab.OPTICS -> OpticsHudPane(
-                                        opticsState = opticsState,
-                                        sensors = allSensors,
-                                        activeSensor = activeSensor,
-                                        fov = fovCalc,
-                                        dof = dofCalc,
-                                        isPro = entitlement.isPro,
-                                        onUpdateOptics = viewModel::updateOptics,
-                                        onAddCustomSensor = viewModel::addCustomSensor,
-                                    )
-                                    FieldClipboardTab.PROMPTER -> TeleprompterPane(
-                                        scriptDoc = activeScript,
-                                        isPipActive = false,
-                                        onEnterPipClick = onEnterPipRequested,
-                                        onSaveScript = viewModel::saveScriptDocument,
-                                    )
-                                }
-                            }
-                        }
-                    }
+                CineSlateMainScaffold(
+                    activeTab = activeTab,
+                    productionTitle = activeProduction?.title ?: stringResource(R.string.app_name),
+                    rollSceneTake = "${slateState.roll}/${slateState.scene}/T${slateState.takeNumber}",
+                    isPro = entitlement.isPro,
+                    snackbarHostState = snackbarHostState,
+                    onOpenStudio = { viewModel.setShowStudioSheet(true) },
+                    onSelectTab = viewModel::selectTab,
+                ) { tab, contentModifier ->
+                    CineSlateTabContent(
+                        tab = tab,
+                        viewModel = viewModel,
+                        activeProduction = activeProduction,
+                        shots = shots,
+                        takes = takes,
+                        activeScript = activeScript,
+                        allSensors = allSensors,
+                        activeSensor = activeSensor,
+                        fovCalc = fovCalc,
+                        dofCalc = dofCalc,
+                        scheduleSummary = scheduleSummary,
+                        slateState = slateState,
+                        opticsState = opticsState,
+                        hapticClapEnabled = userPrefs.hapticClapEnabled,
+                        isPro = entitlement.isPro,
+                        onEnterPipRequested = onEnterPipRequested,
+                        modifier = contentModifier,
+                    )
                 }
             }
 
-            if (showAddShotDialog) {
-                AddShotDialog(
-                    onDismiss = { viewModel.setShowAddShotDialog(false) },
-                    onConfirm = viewModel::addShot,
-                )
-            }
+            CineSlateOverlays(
+                viewModel = viewModel,
+                activity = activity,
+                showAddShotDialog = showAddShotDialog,
+                showNewProdDialog = showNewProdDialog,
+                showStudioSheet = showStudioSheet,
+                breakdownState = breakdownState,
+                entitlement = entitlement,
+                userPrefs = userPrefs,
+                cloudAuthState = cloudAuthState,
+                productions = productions,
+                activeProductionId = activeProduction?.id ?: 0L,
+                defaultFps = slateState.fps,
+                defaultSensorId = opticsState.selectedSensorId,
+            )
+        }
+    }
+}
 
-            if (showNewProdDialog) {
-                NewProductionDialog(
-                    onDismiss = { viewModel.setShowNewProductionDialog(false) },
-                    onCreate = { title, dir, dp, cam ->
-                        viewModel.createProduction(
-                            title = title,
-                            director = dir,
-                            dp = dp,
-                            cameraBody = cam,
-                            defaultFps = slateState.fps,
-                            defaultSensorId = opticsState.selectedSensorId,
-                        )
-                    },
-                )
-            }
+@Composable
+private fun CineSlateSideEffects(
+    viewModel: CineSlateViewModel,
+    statusBanner: String?,
+    pendingShare: com.northfield.cineslate.ui.state.ExportSharePayload?,
+    snackbarHostState: SnackbarHostState,
+) {
+    val context = LocalContext.current
+    LaunchedEffect(statusBanner) {
+        val msg = statusBanner ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(msg)
+        viewModel.clearStatusBanner()
+    }
 
-            if (breakdownState.isVisible) {
-                ScriptBreakdownModalSheet(
-                    state = breakdownState,
-                    isPro = entitlement.isPro,
-                    onDismiss = viewModel::closeBreakdownSheet,
-                    onScriptChange = viewModel::updateBreakdownInput,
-                    onAnalyzeClick = viewModel::runScriptBreakdown,
-                    onCommitClick = viewModel::commitBreakdownShots,
-                )
-            }
+    LaunchedEffect(pendingShare) {
+        val payload = pendingShare ?: return@LaunchedEffect
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = payload.mimeType
+            putExtra(Intent.EXTRA_STREAM, payload.uri)
+            putExtra(Intent.EXTRA_SUBJECT, payload.title)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        runCatching {
+            context.startActivity(Intent.createChooser(shareIntent, payload.title))
+        }
+        viewModel.clearPendingShare()
+    }
+}
 
-            if (showStudioSheet) {
-                StudioProSyncSheet(
-                    entitlement = entitlement,
-                    userPrefs = userPrefs,
-                    cloudAuthState = cloudAuthState,
-                    productions = productions,
-                    activeProductionId = activeProduction?.id ?: 0L,
-                    onDismiss = { viewModel.setShowStudioSheet(false) },
-                    onSelectProduction = viewModel::selectProduction,
-                    onLaunchPurchase = { sku ->
-                        if (activity != null) viewModel.launchPurchase(activity, sku)
-                    },
-                    onRestorePurchases = viewModel::restorePurchases,
-                    onToggleProPreview = viewModel::setProPreviewEnabled,
-                    onSignInGoogle = {
-                        if (activity != null) viewModel.signInWithGoogle(activity)
-                    },
-                    onSignOutCloud = viewModel::signOutCloud,
-                    onSyncNow = viewModel::syncNow,
-                    onThemeChange = viewModel::setThemePreference,
-                    onDynamicColorChange = viewModel::setDynamicColor,
-                    onHapticClapChange = viewModel::setHapticClap,
-                    onTorchSyncChange = viewModel::setTorchSync,
-                    onExportBackupJson = viewModel::exportProductionJson,
-                    onImportBackupJson = viewModel::importProductionJson,
+@Composable
+private fun CineSlateMainScaffold(
+    activeTab: FieldClipboardTab,
+    productionTitle: String,
+    rollSceneTake: String,
+    isPro: Boolean,
+    snackbarHostState: SnackbarHostState,
+    onOpenStudio: () -> Unit,
+    onSelectTab: (FieldClipboardTab) -> Unit,
+    tabContent: @Composable (FieldClipboardTab, Modifier) -> Unit,
+) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val isSplitPane = maxWidth >= 600.dp
+
+        Scaffold(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing),
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            topBar = {
+                FieldClipboardTopStrip(
+                    productionTitle = productionTitle,
+                    rollSceneTake = rollSceneTake,
+                    isPro = isPro,
+                    onOpenStudio = onOpenStudio,
                 )
+            },
+            bottomBar = {
+                AnimatedVisibility(visible = !isSplitPane) {
+                    CineSlateBottomNavBar(
+                        activeTab = activeTab,
+                        onSelectTab = onSelectTab,
+                    )
+                }
+            },
+        ) { innerPadding ->
+            if (isSplitPane) {
+                CineSlateSplitPane(
+                    activeTab = activeTab,
+                    onSelectTab = onSelectTab,
+                    tabContent = tabContent,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                ) {
+                    tabContent(activeTab, Modifier.fillMaxSize())
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun CineSlateBottomNavBar(
+    activeTab: FieldClipboardTab,
+    onSelectTab: (FieldClipboardTab) -> Unit,
+) {
+    NavigationBar {
+        NavigationBarItem(
+            selected = activeTab == FieldClipboardTab.SHOTS,
+            onClick = { onSelectTab(FieldClipboardTab.SHOTS) },
+            icon = { Icon(Icons.Outlined.FormatListBulleted, contentDescription = null) },
+            label = { Text(stringResource(R.string.nav_shots)) },
+            modifier = Modifier.testTag("nav_shots"),
+        )
+        NavigationBarItem(
+            selected = activeTab == FieldClipboardTab.SLATE,
+            onClick = { onSelectTab(FieldClipboardTab.SLATE) },
+            icon = { Icon(Icons.Outlined.MovieCreation, contentDescription = null) },
+            label = { Text(stringResource(R.string.nav_slate)) },
+            modifier = Modifier.testTag("nav_slate"),
+        )
+        NavigationBarItem(
+            selected = activeTab == FieldClipboardTab.OPTICS,
+            onClick = { onSelectTab(FieldClipboardTab.OPTICS) },
+            icon = { Icon(Icons.Outlined.CameraAlt, contentDescription = null) },
+            label = { Text(stringResource(R.string.nav_optics)) },
+            modifier = Modifier.testTag("nav_optics"),
+        )
+        NavigationBarItem(
+            selected = activeTab == FieldClipboardTab.PROMPTER,
+            onClick = { onSelectTab(FieldClipboardTab.PROMPTER) },
+            icon = { Icon(Icons.Outlined.Subtitles, contentDescription = null) },
+            label = { Text(stringResource(R.string.nav_prompter)) },
+            modifier = Modifier.testTag("nav_prompter"),
+        )
+    }
+}
+
+@Composable
+private fun CineSlateSplitPane(
+    activeTab: FieldClipboardTab,
+    onSelectTab: (FieldClipboardTab) -> Unit,
+    tabContent: @Composable (FieldClipboardTab, Modifier) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val rightTabs = listOf(
+        FieldClipboardTab.SLATE,
+        FieldClipboardTab.OPTICS,
+        FieldClipboardTab.PROMPTER,
+    )
+    val selectedRight = if (activeTab == FieldClipboardTab.SHOTS) {
+        FieldClipboardTab.SLATE
+    } else {
+        activeTab
+    }
+    Row(modifier = modifier) {
+        tabContent(
+            FieldClipboardTab.SHOTS,
+            Modifier
+                .weight(0.46f)
+                .fillMaxHeight(),
+        )
+        VerticalDivider()
+        Column(
+            modifier = Modifier
+                .weight(0.54f)
+                .fillMaxHeight(),
+        ) {
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+            ) {
+                rightTabs.forEachIndexed { idx, tab ->
+                    val labelRes = when (tab) {
+                        FieldClipboardTab.SLATE -> R.string.nav_slate
+                        FieldClipboardTab.OPTICS -> R.string.nav_optics
+                        FieldClipboardTab.PROMPTER -> R.string.nav_prompter
+                        FieldClipboardTab.SHOTS -> R.string.nav_shots
+                    }
+                    SegmentedButton(
+                        selected = selectedRight == tab,
+                        onClick = { onSelectTab(tab) },
+                        shape = SegmentedButtonDefaults.itemShape(
+                            index = idx,
+                            count = rightTabs.size,
+                        ),
+                    ) {
+                        Text(stringResource(labelRes))
+                    }
+                }
+            }
+            tabContent(selectedRight, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun CineSlateTabContent(
+    tab: FieldClipboardTab,
+    viewModel: CineSlateViewModel,
+    activeProduction: com.northfield.cineslate.data.local.ProductionEntity?,
+    shots: List<com.northfield.cineslate.data.local.ShotEntity>,
+    takes: List<com.northfield.cineslate.data.local.SlateTakeEntity>,
+    activeScript: com.northfield.cineslate.data.local.ScriptDocumentEntity?,
+    allSensors: List<com.northfield.cineslate.domain.CameraSensorPreset>,
+    activeSensor: com.northfield.cineslate.domain.CameraSensorPreset,
+    fovCalc: com.northfield.cineslate.domain.FovCalculation,
+    dofCalc: com.northfield.cineslate.domain.DofCalculation,
+    scheduleSummary: com.northfield.cineslate.domain.ScheduleVarianceSummary,
+    slateState: com.northfield.cineslate.ui.state.SlateUiState,
+    opticsState: com.northfield.cineslate.ui.state.OpticsUiState,
+    hapticClapEnabled: Boolean,
+    isPro: Boolean,
+    onEnterPipRequested: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when (tab) {
+        FieldClipboardTab.SHOTS -> ShotsClipboardPane(
+            production = activeProduction,
+            shots = shots,
+            scheduleSummary = scheduleSummary,
+            isPro = isPro,
+            onAddShotClick = { viewModel.setShowAddShotDialog(true) },
+            onNewProductionClick = { viewModel.setShowNewProductionDialog(true) },
+            onOpenBreakdownClick = { viewModel.openBreakdownSheet(true) },
+            onExportCsvClick = viewModel::exportShotListCsv,
+            onExportPdfClick = viewModel::exportCallSheetPdf,
+            onToggleShotCompleted = viewModel::toggleShotCompleted,
+            onMoveShot = viewModel::moveShot,
+            onDeleteShot = viewModel::deleteShot,
+            modifier = modifier,
+        )
+        FieldClipboardTab.SLATE -> DigitalSlatePane(
+            production = activeProduction,
+            slateState = slateState,
+            takes = takes,
+            hapticClapEnabled = hapticClapEnabled,
+            isPro = isPro,
+            onClapClick = viewModel::clapSlate,
+            onUpdateMeta = viewModel::updateSlateMeta,
+            onToggleTakeCircled = viewModel::toggleTakeCircled,
+            onDeleteTake = viewModel::deleteTake,
+            onExportAleClick = viewModel::exportTakesAle,
+            modifier = modifier,
+        )
+        FieldClipboardTab.OPTICS -> OpticsHudPane(
+            opticsState = opticsState,
+            sensors = allSensors,
+            activeSensor = activeSensor,
+            fov = fovCalc,
+            dof = dofCalc,
+            isPro = isPro,
+            onUpdateOptics = viewModel::updateOptics,
+            onAddCustomSensor = viewModel::addCustomSensor,
+            modifier = modifier,
+        )
+        FieldClipboardTab.PROMPTER -> TeleprompterPane(
+            scriptDoc = activeScript,
+            isPipActive = false,
+            onEnterPipClick = onEnterPipRequested,
+            onSaveScript = viewModel::saveScriptDocument,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun CineSlateOverlays(
+    viewModel: CineSlateViewModel,
+    activity: Activity?,
+    showAddShotDialog: Boolean,
+    showNewProdDialog: Boolean,
+    showStudioSheet: Boolean,
+    breakdownState: com.northfield.cineslate.ui.state.BreakdownSheetState,
+    entitlement: com.northfield.cineslate.data.billing.EntitlementState,
+    userPrefs: com.northfield.cineslate.data.preferences.UserPrefsSnapshot,
+    cloudAuthState: com.northfield.cineslate.data.cloud.CloudAuthState,
+    productions: List<com.northfield.cineslate.data.local.ProductionEntity>,
+    activeProductionId: Long,
+    defaultFps: com.northfield.cineslate.domain.SmpteFrameRate,
+    defaultSensorId: String,
+) {
+    if (showAddShotDialog) {
+        AddShotDialog(
+            onDismiss = { viewModel.setShowAddShotDialog(false) },
+            onConfirm = viewModel::addShot,
+        )
+    }
+    if (showNewProdDialog) {
+        NewProductionDialog(
+            onDismiss = { viewModel.setShowNewProductionDialog(false) },
+            onCreate = { title, dir, dp, cam ->
+                viewModel.createProduction(
+                    title = title,
+                    director = dir,
+                    dp = dp,
+                    cameraBody = cam,
+                    defaultFps = defaultFps,
+                    defaultSensorId = defaultSensorId,
+                )
+            },
+        )
+    }
+    if (breakdownState.isVisible) {
+        ScriptBreakdownModalSheet(
+            state = breakdownState,
+            isPro = entitlement.isPro,
+            onDismiss = viewModel::closeBreakdownSheet,
+            onScriptChange = viewModel::updateBreakdownInput,
+            onAnalyzeClick = viewModel::runScriptBreakdown,
+            onCommitClick = viewModel::commitBreakdownShots,
+        )
+    }
+    if (showStudioSheet) {
+        StudioProSyncSheet(
+            entitlement = entitlement,
+            userPrefs = userPrefs,
+            cloudAuthState = cloudAuthState,
+            productions = productions,
+            activeProductionId = activeProductionId,
+            onDismiss = { viewModel.setShowStudioSheet(false) },
+            onSelectProduction = viewModel::selectProduction,
+            onLaunchPurchase = { sku -> if (activity != null) viewModel.launchPurchase(activity, sku) },
+            onRestorePurchases = viewModel::restorePurchases,
+            onToggleProPreview = viewModel::setProPreviewEnabled,
+            onSignInGoogle = { if (activity != null) viewModel.signInWithGoogle(activity) },
+            onSignOutCloud = viewModel::signOutCloud,
+            onSyncNow = viewModel::syncNow,
+            onThemeChange = viewModel::setThemePreference,
+            onDynamicColorChange = viewModel::setDynamicColor,
+            onHapticClapChange = viewModel::setHapticClap,
+            onTorchSyncChange = viewModel::setTorchSync,
+            onExportBackupJson = viewModel::exportProductionJson,
+            onImportBackupJson = viewModel::importProductionJson,
+        )
     }
 }
 
