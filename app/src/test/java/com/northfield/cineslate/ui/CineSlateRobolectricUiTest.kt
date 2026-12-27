@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w412dp-h915dp-notnight")
+@Config(sdk = [35])
 class CineSlateRobolectricUiTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
@@ -68,6 +68,7 @@ class CineSlateRobolectricUiTest {
     }
 
     @Test
+    @Config(sdk = [35], qualifiers = "w412dp-h915dp-notnight")
     fun navigateSlateAndOpticsAndProPreviewToggle_allWorkOffline() {
         composeRule.waitUntil(timeoutMillis = 15_000) {
             ShadowLooper.idleMainLooper()
@@ -112,7 +113,7 @@ class CineSlateRobolectricUiTest {
     }
 
     @Test
-    @Config(sdk = [35], qualifiers = "w412dp-h915dp-notnight")
+    @Config(sdk = [35])
     fun fontScale150_rendersCompactToolbarWithoutCrash() {
         RuntimeEnvironment.setFontScale(1.5f)
         composeRule.waitUntil(timeoutMillis = 15_000) {
