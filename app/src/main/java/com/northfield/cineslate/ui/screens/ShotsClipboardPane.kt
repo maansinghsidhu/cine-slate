@@ -841,7 +841,7 @@ fun ScriptBreakdownModalSheet(
 
 @Composable
 private fun BreakdownSuggestionCard(
-    item: com.northfield.cineslate.ui.state.BreakdownShotSuggestion,
+    item: com.northfield.cineslate.domain.BreakdownShotSuggestion,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
