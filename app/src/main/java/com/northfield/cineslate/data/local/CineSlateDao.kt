@@ -8,7 +8,9 @@ import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
+// Room DAO consolidating CRUD queries across productions, shots, takes, scripts, and sensors.
 @Dao
+@Suppress("TooManyFunctions")
 interface CineSlateDao {
     @Query("SELECT * FROM productions ORDER BY updatedAt DESC")
     fun observeProductions(): Flow<List<ProductionEntity>>

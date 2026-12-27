@@ -14,6 +14,8 @@ import com.northfield.cineslate.domain.ShotExportItem
 import com.northfield.cineslate.domain.TakeExportItem
 import kotlinx.coroutines.flow.Flow
 
+// Repository coordinating Room entities across productions, shots, takes, scripts, sensors, and backups.
+@Suppress("TooManyFunctions")
 class CineSlateRepository(
     private val dao: CineSlateDao,
     private val prefs: CineSlatePreferences,
@@ -31,130 +33,136 @@ class CineSlateRepository(
             if (existing != null) return existing.id
         }
         if (dao.countProductions() == 0) {
-            val now = System.currentTimeMillis()
-            val prodId = dao.insertProduction(
-                ProductionEntity(
-                    title = "Neon Harbor — Reel 01",
-                    director = "M. Singh",
-                    dp = "A. Rivera",
-                    cameraBody = "ARRI Alexa 35",
-                    defaultFps = "FPS_23_976",
-                    defaultSensorId = "arri_alexa_35",
-                    createdAt = now,
-                    updatedAt = now,
-                ),
-            )
-            val starterShots = listOf(
-                ShotEntity(
-                    productionId = prodId,
-                    sortOrder = 0,
-                    sceneCode = "1A",
-                    shotNumber = 1,
-                    title = "Wet Pier Establishing",
-                    shotSize = "EWS",
-                    lensMm = 21,
-                    movement = "DOLLY",
-                    framingNote = "Low sodium vapor reflections, 2.39:1 horizon low.",
-                    estMinutes = 35,
-                    status = "SHOT",
-                    isCompleted = true,
-                    updatedAt = now,
-                ),
-                ShotEntity(
-                    productionId = prodId,
-                    sortOrder = 1,
-                    sceneCode = "1B",
-                    shotNumber = 2,
-                    title = "Maya Checks Timecode",
-                    shotSize = "CU",
-                    lensMm = 50,
-                    movement = "STATIC",
-                    framingNote = "Shallow T2.0 focus pull from watch to eyes.",
-                    estMinutes = 25,
-                    status = "SETUP",
-                    isCompleted = false,
-                    updatedAt = now,
-                ),
-                ShotEntity(
-                    productionId = prodId,
-                    sortOrder = 2,
-                    sceneCode = "1C",
-                    shotNumber = 3,
-                    title = "Walk & Talk Down Dock",
-                    shotSize = "MS",
-                    lensMm = 35,
-                    movement = "STEADICAM",
-                    framingNote = "Lead actors backward at brisk pace, keep crane backlit.",
-                    estMinutes = 40,
-                    status = "PLANNED",
-                    isCompleted = false,
-                    updatedAt = now,
-                ),
-                ShotEntity(
-                    productionId = prodId,
-                    sortOrder = 3,
-                    sceneCode = "2A",
-                    shotNumber = 4,
-                    title = "Radio Briefcase Insert",
-                    shotSize = "ECU",
-                    lensMm = 85,
-                    movement = "TILT",
-                    framingNote = "Macro latch snap + red tally LED glint.",
-                    estMinutes = 15,
-                    status = "PLANNED",
-                    isCompleted = false,
-                    updatedAt = now,
-                ),
-            )
-            dao.insertShots(starterShots)
-
-            dao.insertTake(
-                SlateTakeEntity(
-                    productionId = prodId,
-                    shotId = null,
-                    roll = "A001",
-                    scene = "1A",
-                    takeNumber = 1,
-                    timecodeStart = "01:14:22:08",
-                    timecodeDurationMs = 38_000L,
-                    fps = "23.976",
-                    cameraTag = "A CAM",
-                    isMos = false,
-                    isCircled = true,
-                    notes = "Clean dolly settle, hero boat horn at tail.",
-                    createdAt = now - 300_000L,
-                ),
-            )
-
-            dao.insertScript(
-                ScriptDocumentEntity(
-                    productionId = prodId,
-                    title = "Scene 1 — Pier Monologue",
-                    bodyText = """
-                        EXT. NEON HARBOR PIER - NIGHT
-                        
-                        Rain beads on the sodium floodlights. MAYA checks her wrist monitor and steps toward the water.
-                        
-                        MAYA
-                        Roll sound. We only get one tide window before the ferry cuts across the frame.
-                        [BEAT]
-                        Keep the 35mm low on the wet planks, hold two seconds after the horn, and follow me to the boat house.
-                    """.trimIndent(),
-                    defaultWpm = 140,
-                    fontSizeSp = 30,
-                    mirrorHorizontal = false,
-                    mirrorVertical = false,
-                    updatedAt = now,
-                ),
-            )
-
+            val prodId = seedStarterProduction()
             prefs.setActiveProductionId(prodId)
             return prodId
         }
-
         val firstId = 1L
         prefs.setActiveProductionId(firstId)
         return firstId
+    }
+
+    private suspend fun seedStarterProduction(): Long {
+        val now = System.currentTimeMillis()
+        val prodId = dao.insertProduction(
+            ProductionEntity(
+                title = "Neon Harbor — Reel 01",
+                director = "M. Singh",
+                dp = "A. Rivera",
+                cameraBody = "ARRI Alexa 35",
+                defaultFps = "FPS_23_976",
+                defaultSensorId = "arri_alexa_35",
+                createdAt = now,
+                updatedAt = now,
+            ),
+        )
+        dao.insertShots(buildStarterShots(prodId, now))
+        dao.insertTake(
+            SlateTakeEntity(
+                productionId = prodId,
+                shotId = null,
+                roll = "A001",
+                scene = "1A",
+                takeNumber = 1,
+                timecodeStart = "01:14:22:08",
+                timecodeDurationMs = 38_000L,
+                fps = "23.976",
+                cameraTag = "A CAM",
+                isMos = false,
+                isCircled = true,
+                notes = "Clean dolly settle, hero boat horn at tail.",
+                createdAt = now - 300_000L,
+            ),
+        )
+        dao.insertScript(
+            ScriptDocumentEntity(
+                productionId = prodId,
+                title = "Scene 1 — Pier Monologue",
+                bodyText = STARTER_SCRIPT_TEXT,
+                defaultWpm = 140,
+                fontSizeSp = 30,
+                mirrorHorizontal = false,
+                mirrorVertical = false,
+                updatedAt = now,
+            ),
+        )
+        return prodId
+    }
+
+    private fun buildStarterShots(prodId: Long, now: Long): List<ShotEntity> = listOf(
+        ShotEntity(
+            productionId = prodId,
+            sortOrder = 0,
+            sceneCode = "1A",
+            shotNumber = 1,
+            title = "Wet Pier Establishing",
+            shotSize = "EWS",
+            lensMm = 21,
+            movement = "DOLLY",
+            framingNote = "Low sodium vapor reflections, 2.39:1 horizon low.",
+            estMinutes = 35,
+            status = "SHOT",
+            isCompleted = true,
+            updatedAt = now,
+        ),
+        ShotEntity(
+            productionId = prodId,
+            sortOrder = 1,
+            sceneCode = "1B",
+            shotNumber = 2,
+            title = "Maya Checks Timecode",
+            shotSize = "CU",
+            lensMm = 50,
+            movement = "STATIC",
+            framingNote = "Shallow T2.0 focus pull from watch to eyes.",
+            estMinutes = 25,
+            status = "SETUP",
+            isCompleted = false,
+            updatedAt = now,
+        ),
+        ShotEntity(
+            productionId = prodId,
+            sortOrder = 2,
+            sceneCode = "1C",
+            shotNumber = 3,
+            title = "Walk & Talk Down Dock",
+            shotSize = "MS",
+            lensMm = 35,
+            movement = "STEADICAM",
+            framingNote = "Lead actors backward at brisk pace, keep crane backlit.",
+            estMinutes = 40,
+            status = "PLANNED",
+            isCompleted = false,
+            updatedAt = now,
+        ),
+        ShotEntity(
+            productionId = prodId,
+            sortOrder = 3,
+            sceneCode = "2A",
+            shotNumber = 4,
+            title = "Radio Briefcase Insert",
+            shotSize = "ECU",
+            lensMm = 85,
+            movement = "TILT",
+            framingNote = "Macro latch snap + red tally LED glint.",
+            estMinutes = 15,
+            status = "PLANNED",
+            isCompleted = false,
+            updatedAt = now,
+        ),
+    )
+
+    private companion object {
+        val STARTER_SCRIPT_TEXT = """
+            EXT. NEON HARBOR PIER - NIGHT
+
+            Rain beads on the sodium floodlights. MAYA checks her wrist monitor and steps toward the water.
+
+            MAYA
+            Roll sound. We only get one tide window before the ferry cuts across the frame.
+            [BEAT]
+            Keep the 35mm low on the wet planks, hold two seconds after the horn, and follow me to the boat house.
+        """.trimIndent()
     }
 
     suspend fun createProduction(

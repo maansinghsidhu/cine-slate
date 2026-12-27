@@ -85,159 +85,187 @@ fun HingedClapperboardCanvas(
             .testTag("clapperboard_canvas"),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            // Hinged diagonal chevron sticks drawn in Compose Canvas
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(74.dp)
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
-            ) {
-                val barHeight = size.height * 0.36f
-                val lowerTop = size.height * 0.56f
-                val stripeW = 28.dp.toPx()
-
-                // Lower fixed chevron bar
-                drawSlateChevronBar(
-                    topY = lowerTop,
-                    height = barHeight,
-                    width = size.width,
-                    stripeWidth = stripeW,
-                    darkColor = Color(0xFF171A1F),
-                    lightColor = Color(0xFFF3F4F6),
-                    accentColor = CinePalette.DarkAmber,
-                )
-
-                // Upper hinged chevron stick pivoting from left hinge
-                rotate(
-                    degrees = stickAngleDeg,
-                    pivot = Offset(x = 18.dp.toPx(), y = lowerTop),
-                ) {
-                    drawSlateChevronBar(
-                        topY = lowerTop - barHeight - 3.dp.toPx(),
-                        height = barHeight,
-                        width = size.width,
-                        stripeWidth = stripeW,
-                        darkColor = Color(0xFF171A1F),
-                        lightColor = Color(0xFFF3F4F6),
-                        accentColor = CinePalette.TallyLedRed,
-                        reverseSlant = true,
-                    )
-                }
-
-                // Hinge bolt circle
-                drawCircle(
-                    color = CinePalette.DarkAmber,
-                    radius = 7.dp.toPx(),
-                    center = Offset(18.dp.toPx(), lowerTop),
-                )
-            }
-
-            // Slate Body Grid
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                // Production & Tally Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = productionTitle.uppercase(),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = slateInk,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        text = if (isRolling) "● ROLLING $fpsLabel" else "STANDBY $fpsLabel",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (isRolling) CinePalette.TallyLedRed else CinePalette.DarkAmber,
-                    )
-                }
-
-                // Live SMPTE Timecode Readout
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(if (isFlashing) Color(0xFFE5E7EB) else Color(0xFF171A1F))
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                ) {
-                    Text(
-                        text = timecodeFormatted,
-                        style = monoMetricStyle(sizeSp = 30, bold = true),
-                        color = if (isFlashing) Color(0xFF111318) else CinePalette.DarkAmber,
-                        maxLines = 1,
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .testTag("slate_timecode_text"),
-                    )
-                }
-
-                // Roll / Scene / Take Triad
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    SlateCell(
-                        label = "ROLL",
-                        value = roll,
-                        ink = slateInk,
-                        isFlashing = isFlashing,
-                        modifier = Modifier.weight(1f),
-                    )
-                    SlateCell(
-                        label = "SCENE",
-                        value = scene,
-                        ink = slateInk,
-                        isFlashing = isFlashing,
-                        modifier = Modifier.weight(1f),
-                    )
-                    SlateCell(
-                        label = "TAKE",
-                        value = takeNumber.toString().padStart(2, '0'),
-                        ink = if (isFlashing) Color(0xFF111318) else CinePalette.DarkRecRed,
-                        isFlashing = isFlashing,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("slate_take_value"),
-                    )
-                }
-
-                // Crew & Audio Tags
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "DIR ${director.ifBlank { "—" }} · DP ${dp.ifBlank { "—" }}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (isFlashing) Color(0xFF374151) else Color(0xFF9CA3AF),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        text = "$cameraTag · ${if (isMos) "MOS" else "SYNC"}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = slateInk,
-                    )
-                }
-
-                Text(
-                    text = "TAP SLATE TO CLAP & SYNC",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (isFlashing) Color(0xFF111318) else Color(0xFF9CA3AF),
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                )
-            }
+            ClapperChevronHeader(stickAngleDeg = stickAngleDeg)
+            SlateBodyPanel(
+                productionTitle = productionTitle,
+                director = director,
+                dp = dp,
+                roll = roll,
+                scene = scene,
+                takeNumber = takeNumber,
+                timecodeFormatted = timecodeFormatted,
+                fpsLabel = fpsLabel,
+                cameraTag = cameraTag,
+                isMos = isMos,
+                isRolling = isRolling,
+                isFlashing = isFlashing,
+                slateInk = slateInk,
+            )
         }
+    }
+}
+
+@Composable
+private fun ClapperChevronHeader(stickAngleDeg: Float) {
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(74.dp)
+            .padding(horizontal = 4.dp, vertical = 4.dp),
+    ) {
+        val barHeight = size.height * 0.36f
+        val lowerTop = size.height * 0.56f
+        val stripeW = 28.dp.toPx()
+
+        drawSlateChevronBar(
+            topY = lowerTop,
+            height = barHeight,
+            width = size.width,
+            stripeWidth = stripeW,
+            darkColor = Color(0xFF171A1F),
+            lightColor = Color(0xFFF3F4F6),
+            accentColor = CinePalette.DarkAmber,
+        )
+
+        rotate(
+            degrees = stickAngleDeg,
+            pivot = Offset(x = 18.dp.toPx(), y = lowerTop),
+        ) {
+            drawSlateChevronBar(
+                topY = lowerTop - barHeight - 3.dp.toPx(),
+                height = barHeight,
+                width = size.width,
+                stripeWidth = stripeW,
+                darkColor = Color(0xFF171A1F),
+                lightColor = Color(0xFFF3F4F6),
+                accentColor = CinePalette.TallyLedRed,
+                reverseSlant = true,
+            )
+        }
+
+        drawCircle(
+            color = CinePalette.DarkAmber,
+            radius = 7.dp.toPx(),
+            center = Offset(18.dp.toPx(), lowerTop),
+        )
+    }
+}
+
+@Composable
+private fun SlateBodyPanel(
+    productionTitle: String,
+    director: String,
+    dp: String,
+    roll: String,
+    scene: String,
+    takeNumber: Int,
+    timecodeFormatted: String,
+    fpsLabel: String,
+    cameraTag: String,
+    isMos: Boolean,
+    isRolling: Boolean,
+    isFlashing: Boolean,
+    slateInk: Color,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = productionTitle.uppercase(),
+                style = MaterialTheme.typography.titleMedium,
+                color = slateInk,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = if (isRolling) "● ROLLING $fpsLabel" else "STANDBY $fpsLabel",
+                style = MaterialTheme.typography.labelMedium,
+                color = if (isRolling) CinePalette.TallyLedRed else CinePalette.DarkAmber,
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(8.dp))
+                .background(if (isFlashing) Color(0xFFE5E7EB) else Color(0xFF171A1F))
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+        ) {
+            Text(
+                text = timecodeFormatted,
+                style = monoMetricStyle(sizeSp = 30, bold = true),
+                color = if (isFlashing) Color(0xFF111318) else CinePalette.DarkAmber,
+                maxLines = 1,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .testTag("slate_timecode_text"),
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SlateCell(
+                label = "ROLL",
+                value = roll,
+                ink = slateInk,
+                isFlashing = isFlashing,
+                modifier = Modifier.weight(1f),
+            )
+            SlateCell(
+                label = "SCENE",
+                value = scene,
+                ink = slateInk,
+                isFlashing = isFlashing,
+                modifier = Modifier.weight(1f),
+            )
+            SlateCell(
+                label = "TAKE",
+                value = takeNumber.toString().padStart(2, '0'),
+                ink = if (isFlashing) Color(0xFF111318) else CinePalette.DarkRecRed,
+                isFlashing = isFlashing,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("slate_take_value"),
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "DIR ${director.ifBlank { "—" }} · DP ${dp.ifBlank { "—" }}",
+                style = MaterialTheme.typography.bodySmall,
+                color = if (isFlashing) Color(0xFF374151) else Color(0xFF9CA3AF),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = "$cameraTag · ${if (isMos) "MOS" else "SYNC"}",
+                style = MaterialTheme.typography.labelMedium,
+                color = slateInk,
+            )
+        }
+
+        Text(
+            text = "TAP SLATE TO CLAP & SYNC",
+            style = MaterialTheme.typography.labelSmall,
+            color = if (isFlashing) Color(0xFF111318) else Color(0xFF9CA3AF),
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
     }
 }
 

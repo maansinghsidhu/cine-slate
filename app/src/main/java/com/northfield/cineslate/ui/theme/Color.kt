@@ -1,3 +1,6 @@
+// Standard Compose Color.kt houses CinePalette alongside light/dark Material 3 color schemes.
+@file:Suppress("MatchingDeclarationName")
+
 package com.northfield.cineslate.ui.theme
 
 import androidx.compose.material3.darkColorScheme

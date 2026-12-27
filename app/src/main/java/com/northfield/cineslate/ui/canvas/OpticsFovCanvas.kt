@@ -57,94 +57,13 @@ fun OpticsFovComparatorCanvas(
                 .fillMaxSize()
                 .padding(18.dp),
         ) {
-            val effectiveSensorRatio = ((sensor.widthMm * squeeze.factor) / sensor.heightMm)
-                .toFloat()
-                .coerceIn(0.5f, 3.6f)
-
-            val maxW = size.width
-            val maxH = size.height
-            val gateW: Float
-            val gateH: Float
-            if (maxW / maxH > effectiveSensorRatio) {
-                gateH = maxH
-                gateW = gateH * effectiveSensorRatio
-            } else {
-                gateW = maxW
-                gateH = gateW / effectiveSensorRatio
-            }
-
-            val gateLeft = (maxW - gateW) / 2f
-            val gateTop = (maxH - gateH) / 2f
-
-            // Outer sensor gate rectangle
-            drawRect(
-                color = Color(0xFF171A1F),
-                topLeft = Offset(gateLeft, gateTop),
-                size = Size(gateW, gateH),
+            drawOpticsFramesAndReticle(
+                sensor = sensor,
+                focalLengthMm = focalLengthMm,
+                comparisonFocalMm = comparisonFocalMm,
+                aspectGuide = aspectGuide,
+                squeeze = squeeze,
             )
-            drawRect(
-                color = Color(0xFF4B5563),
-                topLeft = Offset(gateLeft, gateTop),
-                size = Size(gateW, gateH),
-                style = Stroke(width = 1.5.dp.toPx()),
-            )
-
-            // Aspect guide overlay inside sensor gate
-            val guideRatio = aspectGuide.ratio.toFloat()
-            val guideW: Float
-            val guideH: Float
-            if (gateW / gateH > guideRatio) {
-                guideH = gateH
-                guideW = guideH * guideRatio
-            } else {
-                guideW = gateW
-                guideH = guideW / guideRatio
-            }
-            val guideLeft = (maxW - guideW) / 2f
-            val guideTop = (maxH - guideH) / 2f
-
-            drawRect(
-                color = CinePalette.DarkAmber,
-                topLeft = Offset(guideLeft, guideTop),
-                size = Size(guideW, guideH),
-                style = Stroke(
-                    width = 2.dp.toPx(),
-                ),
-            )
-
-            // Rule of thirds lines inside active aspect guide
-            val thirdStroke = 0.8.dp.toPx()
-            val thirdColor = Color(0x44F3F4F6)
-            for (i in 1..2) {
-                val x = guideLeft + guideW * (i / 3f)
-                val y = guideTop + guideH * (i / 3f)
-                drawLine(thirdColor, Offset(x, guideTop), Offset(x, guideTop + guideH), thirdStroke)
-                drawLine(thirdColor, Offset(guideLeft, y), Offset(guideLeft + guideW, y), thirdStroke)
-            }
-
-            // Comparison focal-length nested crop frame (when comparing a tighter lens)
-            val ratioScale = (focalLengthMm / comparisonFocalMm).toFloat().coerceIn(0.25f, 1.0f)
-            val compW = guideW * ratioScale
-            val compH = guideH * ratioScale
-            val compLeft = (maxW - compW) / 2f
-            val compTop = (maxH - compH) / 2f
-
-            drawRect(
-                color = CinePalette.TallyLedRed,
-                topLeft = Offset(compLeft, compTop),
-                size = Size(compW, compH),
-                style = Stroke(
-                    width = 2.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 8f), 0f),
-                ),
-            )
-
-            // Center crosshair reticle
-            val cx = maxW / 2f
-            val cy = maxH / 2f
-            val cross = min(gateW, gateH) * 0.06f
-            drawLine(CinePalette.DarkAmber, Offset(cx - cross, cy), Offset(cx + cross, cy), 1.5.dp.toPx())
-            drawLine(CinePalette.DarkAmber, Offset(cx, cy - cross), Offset(cx, cy + cross), 1.5.dp.toPx())
         }
 
         Text(
@@ -165,3 +84,72 @@ fun OpticsFovComparatorCanvas(
         )
     }
 }
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawOpticsFramesAndReticle(
+    sensor: CameraSensorPreset,
+    focalLengthMm: Double,
+    comparisonFocalMm: Double,
+    aspectGuide: AspectFrameGuide,
+    squeeze: AnamorphicSqueeze,
+) {
+    val effectiveSensorRatio = ((sensor.widthMm * squeeze.factor) / sensor.heightMm)
+        .toFloat()
+        .coerceIn(0.5f, 3.6f)
+    val (gateW, gateH) = fitAspectRect(size.width, size.height, effectiveSensorRatio)
+    val gateLeft = (size.width - gateW) / 2f
+    val gateTop = (size.height - gateH) / 2f
+
+    drawRect(color = Color(0xFF171A1F), topLeft = Offset(gateLeft, gateTop), size = Size(gateW, gateH))
+    drawRect(
+        color = Color(0xFF4B5563),
+        topLeft = Offset(gateLeft, gateTop),
+        size = Size(gateW, gateH),
+        style = Stroke(width = 1.5.dp.toPx()),
+    )
+
+    val (guideW, guideH) = fitAspectRect(gateW, gateH, aspectGuide.ratio.toFloat())
+    val guideLeft = (size.width - guideW) / 2f
+    val guideTop = (size.height - guideH) / 2f
+    drawRect(
+        color = CinePalette.DarkAmber,
+        topLeft = Offset(guideLeft, guideTop),
+        size = Size(guideW, guideH),
+        style = Stroke(width = 2.dp.toPx()),
+    )
+
+    val thirdStroke = 0.8.dp.toPx()
+    val thirdColor = Color(0x44F3F4F6)
+    for (i in 1..2) {
+        val x = guideLeft + guideW * (i / 3f)
+        val y = guideTop + guideH * (i / 3f)
+        drawLine(thirdColor, Offset(x, guideTop), Offset(x, guideTop + guideH), thirdStroke)
+        drawLine(thirdColor, Offset(guideLeft, y), Offset(guideLeft + guideW, y), thirdStroke)
+    }
+
+    val ratioScale = (focalLengthMm / comparisonFocalMm).toFloat().coerceIn(0.25f, 1.0f)
+    val compW = guideW * ratioScale
+    val compH = guideH * ratioScale
+    drawRect(
+        color = CinePalette.TallyLedRed,
+        topLeft = Offset((size.width - compW) / 2f, (size.height - compH) / 2f),
+        size = Size(compW, compH),
+        style = Stroke(width = 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 8f), 0f)),
+    )
+
+    val cx = size.width / 2f
+    val cy = size.height / 2f
+    val cross = min(gateW, gateH) * 0.06f
+    drawLine(CinePalette.DarkAmber, Offset(cx - cross, cy), Offset(cx + cross, cy), 1.5.dp.toPx())
+    drawLine(CinePalette.DarkAmber, Offset(cx, cy - cross), Offset(cx, cy + cross), 1.5.dp.toPx())
+}
+
+private fun fitAspectRect(
+    maxW: Float,
+    maxH: Float,
+    targetRatio: Float,
+): Pair<Float, Float> =
+    if (maxW / maxH > targetRatio) {
+        (maxH * targetRatio) to maxH
+    } else {
+        maxW to (maxW / targetRatio)
+    }

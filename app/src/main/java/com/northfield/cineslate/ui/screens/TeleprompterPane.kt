@@ -118,29 +118,14 @@ fun TeleprompterPane(
     }
 
     if (isPipActive) {
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .background(Color(0xFF090A0C))
-                .padding(10.dp),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(stageScrollState)
-                    .graphicsLayer {
-                        scaleX = if (mirrorH) -1f else 1f
-                        scaleY = if (mirrorV) -1f else 1f
-                    },
-            ) {
-                Text(
-                    text = bodyText,
-                    fontSize = (fontSizeSp * 0.72f).sp,
-                    lineHeight = (fontSizeSp * 0.96f).sp,
-                    color = Color(0xFFF3F4F6),
-                )
-            }
-        }
+        TeleprompterPipView(
+            bodyText = bodyText,
+            fontSizeSp = fontSizeSp,
+            mirrorH = mirrorH,
+            mirrorV = mirrorV,
+            scrollState = stageScrollState,
+            modifier = modifier,
+        )
         return
     }
 
@@ -150,180 +135,301 @@ fun TeleprompterPane(
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "$words words · ${TeleprompterEngine.formatDurationMmSs(durationSec)} @ $wpm WPM",
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                    FilterChip(
-                        selected = isEditing,
-                        onClick = {
-                            if (isEditing) {
-                                onSaveScript(title, bodyText, wpm, fontSizeSp, mirrorH, mirrorV)
-                            }
-                            isEditing = !isEditing
-                        },
-                        label = { Text(if (isEditing) "Save & Stage" else "Edit Script") },
-                    )
+        TeleprompterControlsCard(
+            words = words,
+            durationSec = durationSec,
+            wpm = wpm,
+            fontSizeSp = fontSizeSp,
+            isEditing = isEditing,
+            isPlaying = isPlaying,
+            mirrorH = mirrorH,
+            mirrorV = mirrorV,
+            onToggleEdit = {
+                if (isEditing) {
+                    onSaveScript(title, bodyText, wpm, fontSizeSp, mirrorH, mirrorV)
                 }
-
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Button(
-                        onClick = { isPlaying = !isPlaying },
-                        modifier = Modifier.testTag("prompter_play_button"),
-                    ) {
-                        Icon(
-                            imageVector = if (isPlaying) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
-                            contentDescription = null,
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Text(if (isPlaying) "Pause" else "Roll Prompt")
-                    }
-
-                    OutlinedButton(
-                        onClick = {
-                            isPlaying = false
-                            scope.launch {
-                                stageScrollState.scrollTo(0)
-                                scrollFrac = 0f
-                            }
-                        },
-                    ) {
-                        Icon(Icons.Outlined.Replay, contentDescription = null)
-                        Spacer(Modifier.width(4.dp))
-                        Text("Cue Top")
-                    }
-
-                    FilterChip(
-                        selected = mirrorH,
-                        onClick = {
-                            mirrorH = !mirrorH
-                            onSaveScript(title, bodyText, wpm, fontSizeSp, mirrorH, mirrorV)
-                        },
-                        leadingIcon = { Icon(Icons.Outlined.Flip, contentDescription = null) },
-                        label = { Text("Mirror X") },
-                    )
-
-                    FilterChip(
-                        selected = mirrorV,
-                        onClick = {
-                            mirrorV = !mirrorV
-                            onSaveScript(title, bodyText, wpm, fontSizeSp, mirrorH, mirrorV)
-                        },
-                        label = { Text("Flip Y") },
-                    )
-
-                    OutlinedButton(
-                        onClick = {
-                            isPlaying = true
-                            onEnterPipClick()
-                        },
-                        modifier = Modifier.testTag("prompter_pip_button"),
-                    ) {
-                        Icon(Icons.Outlined.PictureInPictureAlt, contentDescription = null)
-                        Spacer(Modifier.width(4.dp))
-                        Text("PiP HUD")
-                    }
+                isEditing = !isEditing
+            },
+            onTogglePlay = { isPlaying = !isPlaying },
+            onCueTop = {
+                isPlaying = false
+                scope.launch {
+                    stageScrollState.scrollTo(0)
+                    scrollFrac = 0f
                 }
-
-                Text("Scroll Speed: $wpm WPM · Text Size: ${fontSizeSp}sp", style = MaterialTheme.typography.labelMedium)
-                Slider(
-                    value = wpm.toFloat(),
-                    onValueChange = { wpm = it.toInt() },
-                    onValueChangeFinished = {
-                        onSaveScript(title, bodyText, wpm, fontSizeSp, mirrorH, mirrorV)
-                    },
-                    valueRange = 60f..260f,
-                )
-                Slider(
-                    value = fontSizeSp.toFloat(),
-                    onValueChange = { fontSizeSp = it.toInt() },
-                    onValueChangeFinished = {
-                        onSaveScript(title, bodyText, wpm, fontSizeSp, mirrorH, mirrorV)
-                    },
-                    valueRange = 18f..48f,
-                )
-            }
-        }
+            },
+            onToggleMirrorH = {
+                mirrorH = !mirrorH
+                onSaveScript(title, bodyText, wpm, fontSizeSp, mirrorH, mirrorV)
+            },
+            onToggleMirrorV = {
+                mirrorV = !mirrorV
+                onSaveScript(title, bodyText, wpm, fontSizeSp, mirrorH, mirrorV)
+            },
+            onEnterPip = {
+                isPlaying = true
+                onEnterPipClick()
+            },
+            onWpmChange = { wpm = it },
+            onFontSizeChange = { fontSizeSp = it },
+            onSliderCommit = { onSaveScript(title, bodyText, wpm, fontSizeSp, mirrorH, mirrorV) },
+        )
 
         if (isEditing) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    label = { Text("Script Title") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = bodyText,
-                    onValueChange = { bodyText = it },
-                    label = { Text("Teleprompter Script") },
-                    minLines = 8,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            TeleprompterEditor(
+                title = title,
+                bodyText = bodyText,
+                onTitleChange = { title = it },
+                onBodyChange = { bodyText = it },
+                modifier = Modifier.weight(1f),
+            )
         } else {
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFF090A0C))
-                    .padding(16.dp),
+            TeleprompterStage(
+                bodyText = bodyText,
+                fontSizeSp = fontSizeSp,
+                mirrorH = mirrorH,
+                mirrorV = mirrorV,
+                scrollState = stageScrollState,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun TeleprompterPipView(
+    bodyText: String,
+    fontSizeSp: Int,
+    mirrorH: Boolean,
+    mirrorV: Boolean,
+    scrollState: androidx.compose.foundation.ScrollState,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color(0xFF090A0C))
+            .padding(10.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState)
+                .graphicsLayer {
+                    scaleX = if (mirrorH) -1f else 1f
+                    scaleY = if (mirrorV) -1f else 1f
+                },
+        ) {
+            Text(
+                text = bodyText,
+                fontSize = (fontSizeSp * 0.72f).sp,
+                lineHeight = (fontSizeSp * 0.96f).sp,
+                color = Color(0xFFF3F4F6),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TeleprompterControlsCard(
+    words: Int,
+    durationSec: Int,
+    wpm: Int,
+    fontSizeSp: Int,
+    isEditing: Boolean,
+    isPlaying: Boolean,
+    mirrorH: Boolean,
+    mirrorV: Boolean,
+    onToggleEdit: () -> Unit,
+    onTogglePlay: () -> Unit,
+    onCueTop: () -> Unit,
+    onToggleMirrorH: () -> Unit,
+    onToggleMirrorV: () -> Unit,
+    onEnterPip: () -> Unit,
+    onWpmChange: (Int) -> Unit,
+    onFontSizeChange: (Int) -> Unit,
+    onSliderCommit: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Eyeline cue markers
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .width(6.dp)
-                        .height(36.dp)
-                        .background(CinePalette.TallyLedRed, RoundedCornerShape(3.dp)),
+                Text(
+                    text = "$words words · ${TeleprompterEngine.formatDurationMmSs(durationSec)} @ $wpm WPM",
+                    style = MaterialTheme.typography.labelLarge,
                 )
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(start = 14.dp)
-                        .verticalScroll(stageScrollState)
-                        .graphicsLayer {
-                            scaleX = if (mirrorH) -1f else 1f
-                            scaleY = if (mirrorV) -1f else 1f
-                        },
-                ) {
-                    Spacer(Modifier.height(48.dp))
-                    Text(
-                        text = bodyText,
-                        fontSize = fontSizeSp.sp,
-                        lineHeight = (fontSizeSp * 1.38f).sp,
-                        color = Color(0xFFF3F4F6),
-                        modifier = Modifier.testTag("prompter_stage_text"),
-                    )
-                    Spacer(Modifier.height(180.dp))
-                }
+                FilterChip(
+                    selected = isEditing,
+                    onClick = onToggleEdit,
+                    label = { Text(if (isEditing) "Save & Stage" else "Edit Script") },
+                )
             }
+            TeleprompterActionChips(
+                isPlaying = isPlaying,
+                mirrorH = mirrorH,
+                mirrorV = mirrorV,
+                onTogglePlay = onTogglePlay,
+                onCueTop = onCueTop,
+                onToggleMirrorH = onToggleMirrorH,
+                onToggleMirrorV = onToggleMirrorV,
+                onEnterPip = onEnterPip,
+            )
+            Text("Scroll Speed: $wpm WPM · Text Size: ${fontSizeSp}sp", style = MaterialTheme.typography.labelMedium)
+            Slider(
+                value = wpm.toFloat(),
+                onValueChange = { onWpmChange(it.toInt()) },
+                onValueChangeFinished = onSliderCommit,
+                valueRange = 60f..260f,
+            )
+            Slider(
+                value = fontSizeSp.toFloat(),
+                onValueChange = { onFontSizeChange(it.toInt()) },
+                onValueChangeFinished = onSliderCommit,
+                valueRange = 18f..48f,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TeleprompterActionChips(
+    isPlaying: Boolean,
+    mirrorH: Boolean,
+    mirrorV: Boolean,
+    onTogglePlay: () -> Unit,
+    onCueTop: () -> Unit,
+    onToggleMirrorH: () -> Unit,
+    onToggleMirrorV: () -> Unit,
+    onEnterPip: () -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Button(
+            onClick = onTogglePlay,
+            modifier = Modifier.testTag("prompter_play_button"),
+        ) {
+            Icon(
+                imageVector = if (isPlaying) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                contentDescription = null,
+            )
+            Spacer(Modifier.width(4.dp))
+            Text(if (isPlaying) "Pause" else "Roll Prompt")
+        }
+        OutlinedButton(onClick = onCueTop) {
+            Icon(Icons.Outlined.Replay, contentDescription = null)
+            Spacer(Modifier.width(4.dp))
+            Text("Cue Top")
+        }
+        FilterChip(
+            selected = mirrorH,
+            onClick = onToggleMirrorH,
+            leadingIcon = { Icon(Icons.Outlined.Flip, contentDescription = null) },
+            label = { Text("Mirror X") },
+        )
+        FilterChip(
+            selected = mirrorV,
+            onClick = onToggleMirrorV,
+            label = { Text("Flip Y") },
+        )
+        OutlinedButton(
+            onClick = onEnterPip,
+            modifier = Modifier.testTag("prompter_pip_button"),
+        ) {
+            Icon(Icons.Outlined.PictureInPictureAlt, contentDescription = null)
+            Spacer(Modifier.width(4.dp))
+            Text("PiP HUD")
+        }
+    }
+}
+
+@Composable
+private fun TeleprompterEditor(
+    title: String,
+    bodyText: String,
+    onTitleChange: (String) -> Unit,
+    onBodyChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedTextField(
+            value = title,
+            onValueChange = onTitleChange,
+            label = { Text("Script Title") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = bodyText,
+            onValueChange = onBodyChange,
+            label = { Text("Teleprompter Script") },
+            minLines = 8,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun TeleprompterStage(
+    bodyText: String,
+    fontSizeSp: Int,
+    mirrorH: Boolean,
+    mirrorV: Boolean,
+    scrollState: androidx.compose.foundation.ScrollState,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color(0xFF090A0C))
+            .padding(16.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .width(6.dp)
+                .height(36.dp)
+                .background(CinePalette.TallyLedRed, RoundedCornerShape(3.dp)),
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(start = 14.dp)
+                .verticalScroll(scrollState)
+                .graphicsLayer {
+                    scaleX = if (mirrorH) -1f else 1f
+                    scaleY = if (mirrorV) -1f else 1f
+                },
+        ) {
+            Spacer(Modifier.height(48.dp))
+            Text(
+                text = bodyText,
+                fontSize = fontSizeSp.sp,
+                lineHeight = (fontSizeSp * 1.38f).sp,
+                color = Color(0xFFF3F4F6),
+                modifier = Modifier.testTag("prompter_stage_text"),
+            )
+            Spacer(Modifier.height(180.dp))
         }
     }
 }

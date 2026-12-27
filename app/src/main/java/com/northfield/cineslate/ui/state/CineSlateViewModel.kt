@@ -104,7 +104,9 @@ data class ExportSharePayload(
     val title: String,
 )
 
+// Unified ViewModel coordinating shots, digital slate, optics HUD, teleprompter, billing, and sync.
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+@Suppress("TooManyFunctions")
 class CineSlateViewModel(application: Application) : AndroidViewModel(application) {
     private val db = CineSlateDatabase.getInstance(application)
     private val prefs = CineSlatePreferences(application)

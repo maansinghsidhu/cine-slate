@@ -229,111 +229,15 @@ class FirebaseServiceBridge(private val context: Context) {
 
         return@withContext runCatching {
             val userDoc = db.collection("users").document(uid)
-            val prodRef = userDoc.collection("records")
-                .document("productions")
-                .collection("items")
-                .document("prod_${production.id}")
-            prodRef.set(
-                mapOf(
-                    "id" to production.id,
-                    "title" to production.title,
-                    "director" to production.director,
-                    "dp" to production.dp,
-                    "cameraBody" to production.cameraBody,
-                    "defaultFps" to production.defaultFps,
-                    "defaultSensorId" to production.defaultSensorId,
-                    "updatedAt" to production.updatedAt,
-                ),
-                SetOptions.merge(),
-            ).await()
-
+            syncProductionHeader(userDoc, production)
             var synced = 1
-            for (shot in shots) {
-                userDoc.collection("records")
-                    .document("shots")
-                    .collection("items")
-                    .document("shot_${shot.id}")
-                    .set(
-                        mapOf(
-                            "productionId" to shot.productionId,
-                            "sortOrder" to shot.sortOrder,
-                            "sceneCode" to shot.sceneCode,
-                            "shotNumber" to shot.shotNumber,
-                            "title" to shot.title,
-                            "shotSize" to shot.shotSize,
-                            "lensMm" to shot.lensMm,
-                            "movement" to shot.movement,
-                            "estMinutes" to shot.estMinutes,
-                            "status" to shot.status,
-                            "isCompleted" to shot.isCompleted,
-                            "updatedAt" to shot.updatedAt,
-                        ),
-                        SetOptions.merge(),
-                    ).await()
-                synced++
-            }
-
-            for (take in takes) {
-                userDoc.collection("records")
-                    .document("slate_takes")
-                    .collection("items")
-                    .document("take_${take.id}")
-                    .set(
-                        mapOf(
-                            "productionId" to take.productionId,
-                            "roll" to take.roll,
-                            "scene" to take.scene,
-                            "takeNumber" to take.takeNumber,
-                            "timecodeStart" to take.timecodeStart,
-                            "durationMs" to take.timecodeDurationMs,
-                            "fps" to take.fps,
-                            "cameraTag" to take.cameraTag,
-                            "isMos" to take.isMos,
-                            "isCircled" to take.isCircled,
-                            "notes" to take.notes,
-                            "createdAt" to take.createdAt,
-                        ),
-                        SetOptions.merge(),
-                    ).await()
-                synced++
-            }
-
+            synced += syncShots(userDoc, shots)
+            synced += syncTakes(userDoc, takes)
             if (script != null) {
-                userDoc.collection("records")
-                    .document("scripts")
-                    .collection("items")
-                    .document("script_${script.id}")
-                    .set(
-                        mapOf(
-                            "productionId" to script.productionId,
-                            "title" to script.title,
-                            "bodyText" to script.bodyText,
-                            "defaultWpm" to script.defaultWpm,
-                            "updatedAt" to script.updatedAt,
-                        ),
-                        SetOptions.merge(),
-                    ).await()
+                syncScript(userDoc, script)
                 synced++
             }
-
-            for (sensor in customSensors) {
-                userDoc.collection("records")
-                    .document("camera_presets")
-                    .collection("items")
-                    .document("sensor_${sensor.id}")
-                    .set(
-                        mapOf(
-                            "name" to sensor.name,
-                            "widthMm" to sensor.widthMm,
-                            "heightMm" to sensor.heightMm,
-                            "cocMm" to sensor.cocMm,
-                            "createdAt" to sensor.createdAt,
-                        ),
-                        SetOptions.merge(),
-                    ).await()
-                synced++
-            }
-
+            synced += syncCustomSensors(userDoc, customSensors)
             userDoc.collection("preferences").document("device_sync").set(
                 mapOf(
                     "lastSyncAt" to System.currentTimeMillis(),
@@ -354,5 +258,121 @@ class FirebaseServiceBridge(private val context: Context) {
                 message = "Cloud sync paused offline: ${err.localizedMessage ?: "network unavailable"}",
             )
         }
+    }
+
+    private suspend fun syncProductionHeader(
+        userDoc: com.google.firebase.firestore.DocumentReference,
+        production: ProductionEntity,
+    ) {
+        userDoc.collection("records").document("productions").collection("items")
+            .document("prod_${production.id}")
+            .set(
+                mapOf(
+                    "id" to production.id,
+                    "title" to production.title,
+                    "director" to production.director,
+                    "dp" to production.dp,
+                    "cameraBody" to production.cameraBody,
+                    "defaultFps" to production.defaultFps,
+                    "defaultSensorId" to production.defaultSensorId,
+                    "updatedAt" to production.updatedAt,
+                ),
+                SetOptions.merge(),
+            ).await()
+    }
+
+    private suspend fun syncShots(
+        userDoc: com.google.firebase.firestore.DocumentReference,
+        shots: List<ShotEntity>,
+    ): Int {
+        for (shot in shots) {
+            userDoc.collection("records").document("shots").collection("items")
+                .document("shot_${shot.id}")
+                .set(
+                    mapOf(
+                        "productionId" to shot.productionId,
+                        "sortOrder" to shot.sortOrder,
+                        "sceneCode" to shot.sceneCode,
+                        "shotNumber" to shot.shotNumber,
+                        "title" to shot.title,
+                        "shotSize" to shot.shotSize,
+                        "lensMm" to shot.lensMm,
+                        "movement" to shot.movement,
+                        "estMinutes" to shot.estMinutes,
+                        "status" to shot.status,
+                        "isCompleted" to shot.isCompleted,
+                        "updatedAt" to shot.updatedAt,
+                    ),
+                    SetOptions.merge(),
+                ).await()
+        }
+        return shots.size
+    }
+
+    private suspend fun syncTakes(
+        userDoc: com.google.firebase.firestore.DocumentReference,
+        takes: List<SlateTakeEntity>,
+    ): Int {
+        for (take in takes) {
+            userDoc.collection("records").document("slate_takes").collection("items")
+                .document("take_${take.id}")
+                .set(
+                    mapOf(
+                        "productionId" to take.productionId,
+                        "roll" to take.roll,
+                        "scene" to take.scene,
+                        "takeNumber" to take.takeNumber,
+                        "timecodeStart" to take.timecodeStart,
+                        "durationMs" to take.timecodeDurationMs,
+                        "fps" to take.fps,
+                        "cameraTag" to take.cameraTag,
+                        "isMos" to take.isMos,
+                        "isCircled" to take.isCircled,
+                        "notes" to take.notes,
+                        "createdAt" to take.createdAt,
+                    ),
+                    SetOptions.merge(),
+                ).await()
+        }
+        return takes.size
+    }
+
+    private suspend fun syncScript(
+        userDoc: com.google.firebase.firestore.DocumentReference,
+        script: ScriptDocumentEntity,
+    ) {
+        userDoc.collection("records").document("scripts").collection("items")
+            .document("script_${script.id}")
+            .set(
+                mapOf(
+                    "productionId" to script.productionId,
+                    "title" to script.title,
+                    "bodyText" to script.bodyText,
+                    "defaultWpm" to script.defaultWpm,
+                    "updatedAt" to script.updatedAt,
+                ),
+                SetOptions.merge(),
+            ).await()
+    }
+
+    private suspend fun syncCustomSensors(
+        userDoc: com.google.firebase.firestore.DocumentReference,
+        customSensors: List<CustomSensorEntity>,
+    ): Int {
+        for (sensor in customSensors) {
+            userDoc.collection("records").document("camera_presets").collection("items")
+                .document("sensor_${sensor.id}")
+                .set(
+                    mapOf(
+                        "name" to sensor.name,
+                        "widthMm" to sensor.widthMm,
+                        "heightMm" to sensor.heightMm,
+                        "cocMm" to sensor.cocMm,
+                        "createdAt" to sensor.createdAt,
+                    ),
+                    SetOptions.merge(),
+                ).await()
+        }
+        return customSensors.size
     }
 }

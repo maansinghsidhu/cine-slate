@@ -106,47 +106,10 @@ fun ShotsClipboardPane(
 
         if (shots.isEmpty()) {
             item(key = "empty_shots") {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Movie,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(36.dp),
-                        )
-                        Text(
-                            text = "No Setups Logged Yet",
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Text(
-                            text = "Add your first camera setup manually or parse a Fountain script scene into structured shots.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Button(onClick = onAddShotClick) {
-                                Text("Add First Shot")
-                            }
-                            OutlinedButton(onClick = onOpenBreakdownClick) {
-                                Text("Parse Script")
-                            }
-                        }
-                    }
-                }
+                EmptyShotsCard(
+                    onAddShotClick = onAddShotClick,
+                    onOpenBreakdownClick = onOpenBreakdownClick,
+                )
             }
         } else {
             itemsIndexed(
@@ -277,43 +240,103 @@ private fun ClipboardSummaryCard(
                 )
             }
 
+            SummaryActionsRow(
+                isPro = isPro,
+                onAddShotClick = onAddShotClick,
+                onOpenBreakdownClick = onOpenBreakdownClick,
+                onExportCsvClick = onExportCsvClick,
+                onExportPdfClick = onExportPdfClick,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EmptyShotsCard(
+    onAddShotClick: () -> Unit,
+    onOpenBreakdownClick: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Movie,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(36.dp),
+            )
+            Text(text = "No Setups Logged Yet", style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = "Add your first camera setup manually or parse a Fountain script scene into structured shots.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Button(
-                    onClick = onAddShotClick,
-                    modifier = Modifier.testTag("add_shot_button"),
-                ) {
-                    Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Add Shot")
-                }
-                FilledTonalButton(
-                    onClick = onOpenBreakdownClick,
-                    modifier = Modifier.testTag("ai_breakdown_button"),
-                ) {
-                    Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(if (isPro) "Gemini Breakdown" else "Script Breakdown")
-                }
-                OutlinedButton(
-                    onClick = onExportCsvClick,
-                    modifier = Modifier.testTag("export_csv_button"),
-                ) {
-                    Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("CSV")
-                }
-                OutlinedButton(
-                    onClick = onExportPdfClick,
-                    modifier = Modifier.testTag("export_pdf_button"),
-                ) {
-                    Icon(Icons.Outlined.Description, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(if (isPro) "PDF Call Sheet" else "PDF (Pro)")
-                }
+                Button(onClick = onAddShotClick) { Text("Add First Shot") }
+                OutlinedButton(onClick = onOpenBreakdownClick) { Text("Parse Script") }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SummaryActionsRow(
+    isPro: Boolean,
+    onAddShotClick: () -> Unit,
+    onOpenBreakdownClick: () -> Unit,
+    onExportCsvClick: () -> Unit,
+    onExportPdfClick: () -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Button(
+            onClick = onAddShotClick,
+            modifier = Modifier.testTag("add_shot_button"),
+        ) {
+            Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(4.dp))
+            Text("Add Shot")
+        }
+        FilledTonalButton(
+            onClick = onOpenBreakdownClick,
+            modifier = Modifier.testTag("ai_breakdown_button"),
+        ) {
+            Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(if (isPro) "Gemini Breakdown" else "Script Breakdown")
+        }
+        OutlinedButton(
+            onClick = onExportCsvClick,
+            modifier = Modifier.testTag("export_csv_button"),
+        ) {
+            Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(4.dp))
+            Text("CSV")
+        }
+        OutlinedButton(
+            onClick = onExportPdfClick,
+            modifier = Modifier.testTag("export_pdf_button"),
+        ) {
+            Icon(Icons.Outlined.Description, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(if (isPro) "PDF Call Sheet" else "PDF (Pro)")
         }
     }
 }
@@ -355,101 +378,129 @@ private fun ShotClipboardCard(
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                IconButton(
-                    onClick = onToggleComplete,
-                    modifier = Modifier.testTag("shot_toggle_${shot.id}"),
-                ) {
-                    Icon(
-                        imageVector = if (shot.isCompleted) {
-                            Icons.Outlined.CheckCircle
-                        } else {
-                            Icons.Outlined.RadioButtonUnchecked
-                        },
-                        contentDescription = if (shot.isCompleted) "Mark shot incomplete" else "Mark shot completed",
-                        tint = if (shot.isCompleted) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
-                }
+            ShotCardHeaderRow(shot = shot, onToggleComplete = onToggleComplete)
 
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = MaterialTheme.shapes.small,
-                ) {
-                    Text(
-                        text = shot.sceneCode,
-                        style = monoMetricStyle(sizeSp = 13, bold = true),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    )
-                }
+            ShotCardFooterRow(
+                shot = shot,
+                canMoveUp = canMoveUp,
+                canMoveDown = canMoveDown,
+                onMoveUp = onMoveUp,
+                onMoveDown = onMoveDown,
+                onDeleteRequest = onDeleteRequest,
+            )
+        }
+    }
+}
 
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = shot.title,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            textDecoration = if (shot.isCompleted) TextDecoration.LineThrough else null,
-                        ),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (shot.framingNote.isNotBlank()) {
-                        Text(
-                            text = shot.framingNote,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
+@Composable
+private fun ShotCardHeaderRow(
+    shot: ShotEntity,
+    onToggleComplete: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        IconButton(
+            onClick = onToggleComplete,
+            modifier = Modifier.testTag("shot_toggle_${shot.id}"),
+        ) {
+            Icon(
+                imageVector = if (shot.isCompleted) {
+                    Icons.Outlined.CheckCircle
+                } else {
+                    Icons.Outlined.RadioButtonUnchecked
+                },
+                contentDescription = if (shot.isCompleted) "Mark shot incomplete" else "Mark shot completed",
+                tint = if (shot.isCompleted) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+        }
+
+        Surface(
+            color = MaterialTheme.colorScheme.primaryContainer,
+            shape = MaterialTheme.shapes.small,
+        ) {
+            Text(
+                text = shot.sceneCode,
+                style = monoMetricStyle(sizeSp = 13, bold = true),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            )
+        }
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = shot.title,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    textDecoration = if (shot.isCompleted) TextDecoration.LineThrough else null,
+                ),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (shot.framingNote.isNotBlank()) {
+                Text(
+                    text = shot.framingNote,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
+        }
+    }
+}
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ShotCardFooterRow(
+    shot: ShotEntity,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+    onDeleteRequest: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FlowRow(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            AssistChip(onClick = {}, label = { Text(shot.shotSize, style = MaterialTheme.typography.labelMedium) })
+            AssistChip(onClick = {}, label = { Text("${shot.lensMm}mm", style = MaterialTheme.typography.labelMedium) })
+            AssistChip(onClick = {}, label = { Text(shot.movement, style = MaterialTheme.typography.labelMedium) })
+            AssistChip(onClick = {}, label = { Text("${shot.estMinutes}m", style = MaterialTheme.typography.labelMedium) })
+        }
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(
+                onClick = onMoveUp,
+                enabled = canMoveUp,
+                modifier = Modifier.testTag("shot_move_up_${shot.id}"),
             ) {
-                FlowRow(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    AssistChip(onClick = {}, label = { Text(shot.shotSize, style = MaterialTheme.typography.labelMedium) })
-                    AssistChip(onClick = {}, label = { Text("${shot.lensMm}mm", style = MaterialTheme.typography.labelMedium) })
-                    AssistChip(onClick = {}, label = { Text(shot.movement, style = MaterialTheme.typography.labelMedium) })
-                    AssistChip(onClick = {}, label = { Text("${shot.estMinutes}m", style = MaterialTheme.typography.labelMedium) })
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(
-                        onClick = onMoveUp,
-                        enabled = canMoveUp,
-                        modifier = Modifier.testTag("shot_move_up_${shot.id}"),
-                    ) {
-                        Icon(Icons.Outlined.ArrowUpward, contentDescription = "Move shot up")
-                    }
-                    IconButton(
-                        onClick = onMoveDown,
-                        enabled = canMoveDown,
-                        modifier = Modifier.testTag("shot_move_down_${shot.id}"),
-                    ) {
-                        Icon(Icons.Outlined.ArrowDownward, contentDescription = "Move shot down")
-                    }
-                    IconButton(
-                        onClick = onDeleteRequest,
-                        modifier = Modifier.testTag("shot_delete_${shot.id}"),
-                    ) {
-                        Icon(Icons.Outlined.Delete, contentDescription = "Delete shot")
-                    }
-                }
+                Icon(Icons.Outlined.ArrowUpward, contentDescription = "Move shot up")
+            }
+            IconButton(
+                onClick = onMoveDown,
+                enabled = canMoveDown,
+                modifier = Modifier.testTag("shot_move_down_${shot.id}"),
+            ) {
+                Icon(Icons.Outlined.ArrowDownward, contentDescription = "Move shot down")
+            }
+            IconButton(
+                onClick = onDeleteRequest,
+                modifier = Modifier.testTag("shot_delete_${shot.id}"),
+            ) {
+                Icon(Icons.Outlined.Delete, contentDescription = "Delete shot")
             }
         }
     }
@@ -521,26 +572,18 @@ fun AddShotDialog(
                         .fillMaxWidth()
                         .testTag("dialog_shot_title"),
                 )
-                Text("Shot Size", style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("EWS", "WS", "MS", "MCU", "CU", "ECU", "OTS").forEach { size ->
-                        FilterChip(
-                            selected = shotSize == size,
-                            onClick = { shotSize = size },
-                            label = { Text(size) },
-                        )
-                    }
-                }
-                Text("Movement", style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("STATIC", "DOLLY", "STEADICAM", "HANDHELD", "PAN", "TILT").forEach { mv ->
-                        FilterChip(
-                            selected = movement == mv,
-                            onClick = { movement = mv },
-                            label = { Text(mv) },
-                        )
-                    }
-                }
+                ShotChipsSelector(
+                    label = "Shot Size",
+                    options = listOf("EWS", "WS", "MS", "MCU", "CU", "ECU", "OTS"),
+                    selected = shotSize,
+                    onSelect = { shotSize = it },
+                )
+                ShotChipsSelector(
+                    label = "Movement",
+                    options = listOf("STATIC", "DOLLY", "STEADICAM", "HANDHELD", "PAN", "TILT"),
+                    selected = movement,
+                    onSelect = { movement = it },
+                )
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
@@ -572,6 +615,26 @@ fun AddShotDialog(
             TextButton(onClick = onDismiss) { Text("Cancel") }
         },
     )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ShotChipsSelector(
+    label: String,
+    options: List<String>,
+    selected: String,
+    onSelect: (String) -> Unit,
+) {
+    Text(label, style = MaterialTheme.typography.labelMedium)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        options.forEach { opt ->
+            FilterChip(
+                selected = selected == opt,
+                onClick = { onSelect(opt) },
+                label = { Text(opt) },
+            )
+        }
+    }
 }
 
 @Composable
@@ -630,6 +693,26 @@ fun NewProductionDialog(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ShotChipsSelector(
+    label: String,
+    options: List<String>,
+    selected: String,
+    onSelect: (String) -> Unit,
+) {
+    Text(label, style = MaterialTheme.typography.labelMedium)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        options.forEach { opt ->
+            FilterChip(
+                selected = selected == opt,
+                onClick = { onSelect(opt) },
+                label = { Text(opt) },
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScriptBreakdownModalSheet(
@@ -657,7 +740,8 @@ fun ScriptBreakdownModalSheet(
                 text = if (isPro) {
                     "Uses Firebase AI Logic (gemini-2.5-flash) online or deterministic Fountain parser offline."
                 } else {
-                    "Offline Fountain parser extracts scene headings, character coverage, and camera cues. Upgrade to Pro for Gemini 2.5 Flash semantic lens breakdown."
+                    "Offline Fountain parser extracts scene headings, character coverage, and camera cues. " +
+                        "Upgrade to Pro for Gemini 2.5 Flash semantic lens breakdown."
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

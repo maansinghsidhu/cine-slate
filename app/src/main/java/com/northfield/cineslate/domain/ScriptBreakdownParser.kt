@@ -69,8 +69,7 @@ object ScriptBreakdownParser {
     }
 
     fun parseOfflineFountain(rawScript: String): List<BreakdownShotSuggestion> {
-        val bounded = rawScript.take(MAX_SCRIPT_CHARS)
-        val lines = bounded.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val lines = rawScript.take(MAX_SCRIPT_CHARS).lines().map { it.trim() }.filter { it.isNotEmpty() }
         if (lines.isEmpty()) return emptyList()
 
         val suggestions = mutableListOf<BreakdownShotSuggestion>()
@@ -80,78 +79,24 @@ object ScriptBreakdownParser {
 
         for (line in lines) {
             if (suggestions.size >= MAX_GENERATED_SHOTS) break
-
             val headingMatch = sceneHeadingRegex.matchEntire(line)
             if (headingMatch != null) {
                 sceneNum++
                 spokenCharacters.clear()
                 lastSlug = headingMatch.groupValues[1].take(48).trim()
-                val isExterior = line.uppercase().startsWith("EXT")
-                suggestions += BreakdownShotSuggestion(
-                    sceneCode = "${sceneNum}A",
-                    title = "Master — $lastSlug",
-                    shotSize = if (isExterior) "EWS" else "WS",
-                    lensMm = if (isExterior) 24 else 28,
-                    movement = if (isExterior) "DOLLY" else "STATIC",
-                    estMinutes = if (isExterior) 35 else 25,
-                    framingNote = "Establish $lastSlug geography and blocking.",
-                )
-                continue
-            }
-
-            if (characterCueRegex.matches(line) &&
-                !line.startsWith("CUT TO") &&
-                !line.startsWith("FADE") &&
-                !line.startsWith("DISSOLVE")
-            ) {
+                suggestions += buildMasterShot(sceneNum, lastSlug, line)
+            } else if (isCharacterCue(line)) {
                 val charName = line.substringBefore("(").trim().take(24)
                 if (charName.isNotEmpty() && spokenCharacters.add(charName)) {
-                    val activeScene = sceneNum.coerceAtLeast(1)
-                    val letter = ('B' + (spokenCharacters.size - 1).coerceAtMost(24))
-                    val isFirstSpeaker = spokenCharacters.size == 1
-                    suggestions += BreakdownShotSuggestion(
-                        sceneCode = "$activeScene$letter",
-                        title = "$charName Coverage",
-                        shotSize = if (isFirstSpeaker) "MS" else "OTS",
-                        lensMm = if (isFirstSpeaker) 50 else 85,
-                        movement = "STATIC",
-                        estMinutes = 20,
-                        framingNote = "Eyeline clean on $charName in $lastSlug.",
+                    suggestions += buildCharacterCoverageShot(
+                        sceneNum = sceneNum.coerceAtLeast(1),
+                        charIndex = spokenCharacters.size,
+                        charName = charName,
+                        slug = lastSlug,
                     )
                 }
-                continue
-            }
-
-            val lower = line.lowercase()
-            val hasActionCue = listOf("close on", "insert", "macro", "track", "run", "reveal", "handheld", "push in")
-                .any { lower.contains(it) }
-            if (hasActionCue) {
-                val activeScene = sceneNum.coerceAtLeast(1)
-                val suffix = ('A' + (suggestions.size % 25))
-                val movement = when {
-                    lower.contains("handheld") || lower.contains("run") -> "HANDHELD"
-                    lower.contains("track") || lower.contains("push") -> "DOLLY"
-                    else -> "STATIC"
-                }
-                val shotSize = when {
-                    lower.contains("insert") || lower.contains("macro") -> "ECU"
-                    lower.contains("close") -> "CU"
-                    else -> "MCU"
-                }
-                val lens = when (shotSize) {
-                    "ECU" -> 100
-                    "CU" -> 85
-                    else -> 35
-                }
-                suggestions += BreakdownShotSuggestion(
-                    sceneCode = "$activeScene$suffix",
-                    title = line.take(56),
-                    shotSize = shotSize,
-                    lensMm = lens,
-                    movement = movement,
-                    estMinutes = 15,
-                    framingNote = line.take(140),
-                )
+            } else {
+                parseActionCue(line, sceneNum.coerceAtLeast(1), suggestions.size)?.let { suggestions += it }
             }
         }
 
@@ -166,7 +111,91 @@ object ScriptBreakdownParser {
                 framingNote = lines.take(2).joinToString(" ").take(140),
             )
         }
-
         return suggestions.take(MAX_GENERATED_SHOTS)
     }
+
+    private fun buildMasterShot(sceneNum: Int, slug: String, headingLine: String): BreakdownShotSuggestion {
+        val isExterior = headingLine.uppercase().startsWith("EXT")
+        return BreakdownShotSuggestion(
+            sceneCode = "${sceneNum}A",
+            title = "Master — $slug",
+            shotSize = if (isExterior) "EWS" else "WS",
+            lensMm = if (isExterior) 24 else 28,
+            movement = if (isExterior) "DOLLY" else "STATIC",
+            estMinutes = if (isExterior) 35 else 25,
+            framingNote = "Establish $slug geography and blocking.",
+        )
+    }
+
+    private fun isCharacterCue(line: String): Boolean {
+        if (!characterCueRegex.matches(line)) return false
+        return NON_CHARACTER_PREFIXES.none { line.startsWith(it) }
+    }
+
+    private fun buildCharacterCoverageShot(
+        sceneNum: Int,
+        charIndex: Int,
+        charName: String,
+        slug: String,
+    ): BreakdownShotSuggestion {
+        val letter = ('B' + (charIndex - 1).coerceAtMost(24))
+        val isFirstSpeaker = charIndex == 1
+        return BreakdownShotSuggestion(
+            sceneCode = "$sceneNum$letter",
+            title = "$charName Coverage",
+            shotSize = if (isFirstSpeaker) "MS" else "OTS",
+            lensMm = if (isFirstSpeaker) 50 else 85,
+            movement = "STATIC",
+            estMinutes = 20,
+            framingNote = "Eyeline clean on $charName in $slug.",
+        )
+    }
+
+    private fun parseActionCue(
+        line: String,
+        activeScene: Int,
+        existingCount: Int,
+    ): BreakdownShotSuggestion? {
+        val lower = line.lowercase()
+        val hasActionCue = ACTION_CUE_KEYWORDS.any { lower.contains(it) }
+        if (!hasActionCue) return null
+
+        val suffix = ('A' + (existingCount % 25))
+        val movement = when {
+            lower.contains("handheld") || lower.contains("run") -> "HANDHELD"
+            lower.contains("track") || lower.contains("push") -> "DOLLY"
+            else -> "STATIC"
+        }
+        val shotSize = when {
+            lower.contains("insert") || lower.contains("macro") -> "ECU"
+            lower.contains("close") -> "CU"
+            else -> "MCU"
+        }
+        val lens = when (shotSize) {
+            "ECU" -> 100
+            "CU" -> 85
+            else -> 35
+        }
+        return BreakdownShotSuggestion(
+            sceneCode = "$activeScene$suffix",
+            title = line.take(56),
+            shotSize = shotSize,
+            lensMm = lens,
+            movement = movement,
+            estMinutes = 15,
+            framingNote = line.take(140),
+        )
+    }
+
+    private val NON_CHARACTER_PREFIXES = listOf("CUT TO", "FADE", "DISSOLVE")
+    private val ACTION_CUE_KEYWORDS = listOf(
+        "close on",
+        "insert",
+        "macro",
+        "track",
+        "run",
+        "reveal",
+        "handheld",
+        "push in",
+    )
 }
