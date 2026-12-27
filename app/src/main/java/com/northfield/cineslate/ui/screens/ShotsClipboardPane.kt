@@ -53,8 +53,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -506,6 +509,7 @@ private fun ShotCardFooterRow(
 }
 
 @OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AddShotDialog(
     onDismiss: () -> Unit,
@@ -561,7 +565,9 @@ fun AddShotDialog(
                         note,
                     )
                 },
-                modifier = Modifier.testTag("dialog_shot_save"),
+                modifier = Modifier
+                    .testTag("dialog_shot_save")
+                    .semantics { testTagsAsResourceId = true },
             ) {
                 Text("Add Shot")
             }
@@ -572,6 +578,7 @@ fun AddShotDialog(
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun AddShotFormBody(
     sceneCode: String,
@@ -590,7 +597,9 @@ private fun AddShotFormBody(
     onNoteChange: (String) -> Unit,
 ) {
     Column(
-        modifier = Modifier.verticalScroll(rememberScrollState()),
+        modifier = Modifier
+            .verticalScroll(rememberScrollState())
+            .semantics { testTagsAsResourceId = true },
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

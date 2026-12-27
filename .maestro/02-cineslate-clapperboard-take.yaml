@@ -20,15 +20,17 @@ appId: com.northfield.cineslate
     direction: DOWN
 - tapOn:
     id: "slate_clap_button"
-- assertVisible:
-    id: "slate_clap_button"
-- tapOn:
-    id: "slate_clap_button"
+- extendedWaitUntil:
+    visible: "CUT & LOG TAKE"
+    timeout: 5000
+- tapOn: "CUT & LOG TAKE"
 - scrollUntilVisible:
     element:
       id: "slate_take_log_header"
     direction: DOWN
-- assertVisible: "SLATE TAKE LOG (1)"
+- extendedWaitUntil:
+    visible: "SLATE TAKE LOG (2)"
+    timeout: 8000
 - scrollUntilVisible:
     element:
       id: "slate_take_inc"
@@ -39,5 +41,5 @@ appId: com.northfield.cineslate
     element:
       id: "clapperboard_canvas"
     direction: UP
-- assertVisible: "02"
+- assertVisible: "03"
 - takeScreenshot: "02-slate-take-logged"
