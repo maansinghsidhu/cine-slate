@@ -1,16 +1,16 @@
-CineSlate is the ultimate offline-first cinematography production suite built for indie film crews, directors, 1st ACs, DPs, and solo creators.
+CineSlate é a suíte definitiva de produção cinematográfica 100% offline, projetada para equipes independentes, diretores, 1º ACs, diretores de fotografia e criadores independentes.
 
-KEY FEATURES:
-- Split-Pane Field Clipboard: Organize scenes, shot sizes, focal lengths, camera movements, and estimated setup durations. Reorder shots, track completion, and export clean CSV shot lists.
-- Digital Clapperboard & SMPTE Slate: Hinged animated sticks with haptic snap, 1-frame optical sync flash, torch pulse, Roll/Scene/Take counters, MOS/Sync toggles, and live 23.976/24/25/29.97/30/60 fps SMPTE timecode.
-- Optical Lens FoV & Depth-of-Field HUD: Interactive Canvas framing comparator across Full-Frame, Super 35, ARRI Alexa 35, RED V-Raptor VV, MFT, and APS-C sensors with hyperfocal and near/far DoF calculation.
-- Offline Script Teleprompter & PiP Mode: WPM-calibrated smooth scroller with horizontal/vertical beam-splitter mirror flip, adjustable font size, lead-in countdown, and Android PiP floating HUD mode.
-- Quick Settings Tile & Glance Widget: Launch the Digital Clapperboard instantly from Quick Settings or check active slate status from your home screen.
+PRINCIPAIS RECURSOS:
+- Prancheta de Campo Dividida: Organize cenas, tamanhos de planos, distâncias focais, movimentos de câmera e durações estimadas. Reordene planos, acompanhe o progresso e exporte listas limpas em CSV.
+- Claquete Digital e SMPTE: Hastes articuladas animadas com estalo hápico, flash de sincronização óptica de 1 quadro, pulso de lanterna, contadores de Rolo/Cena/Take, alternadores MOS/Sync e código de tempo SMPTE ao vivo em 23.976/24/25/29.97/30/60 fps.
+- FoV de Lentes e HUD de Profundidade de Campo: Comparador interativo de enquadramento em tela para sensores Full-Frame, Super 35, ARRI Alexa 35, RED V-Raptor VV, MFT e APS-C com cálculo hiperfocal e DoF próximo/distante.
+- Teleprompter de Roteiro Offline e Modo PiP: Rolagem suave calibrada por WPM com espelhamento horizontal/vertical, tamanho de fonte ajustável, contagem regressiva e modo flutuante PiP do Android.
+- Atalho de Configurações Rápidas e Widget Glance: Inicie a claquete digital instantaneamente pelas Configurações Rápidas ou verifique o status da claquete na tela inicial.
 
-CINE-SLATE PRO (Optional Upgrade):
-- Gemini 2.5 Flash Script-to-Shotlist Breakdown: Parse Fountain or plain-text screenplay scenes into structured shot lists with lens, movement, and setup time estimates (with deterministic offline fallback when disconnected).
-- Multi-Shoot Cloud Sync: Optional Google Sign-In (Credential Manager + Firebase Identity Platform Tenant) and Cloud Firestore sync across productions, shots, slate takes, scripts, and custom camera presets.
-- Client/DP Exports: PDF Call-Sheet & Storyboard Contact-Sheet plus ALE/CSV take-log export and multi-day schedule variance analytics.
-- Custom Camera Sensors & Anamorphic Desqueeze: Add custom sensor gates and 1.33x / 1.8x / 2.0x anamorphic desqueeze guides.
+CINE-SLATE PRO (Atualização Opcional):
+- Análise de Roteiro para Lista de Planos com Gemini 2.5 Flash: Analise cenas de roteiro Fountain ou texto simples em listas estruturadas com estimativas de lente, movimento e tempo de configuração (com fallback offline determinista).
+- Sincronización em Nuvem Multi-Produção: Google Sign-In opcional (Credential Manager + Firebase Identity Platform) e sincronização via Cloud Firestore entre produções, planos, takes de claquete, roteiros e predefinições de câmera.
+- Exportações para Clientes e DP: Folha de Chamada em PDF, folha de contatos de storyboard, exportação de log de takes ALE/CSV e análise de variação de cronograma.
+- Sensores de Câmera Personalizados e Descompressão Anamórfica: Adicione janelas de sensores personalizadas e guias de descompressão anamórfica 1.33x / 1.8x / 2.0x.
 
-Operates 100% offline with zero mandatory sign-up wall. Your data stays securely on your device.
+Funciona 100% offline sem exigência de cadastro obrigatório. Seus dados permanecem seguros no seu dispositivo.

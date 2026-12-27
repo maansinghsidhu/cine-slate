@@ -1,1 +1,1 @@
-Initial release of CineSlate: offline shot list, digital clapperboard, lens FoV calculator, script teleprompter, and optional Gemini AI breakdown & cloud sync.
+CineSlateの初期リリース：オフラインショットリスト、デジタルカチンコ、レンズFoV計算機、台本プロンプター、オプションのGemini AIブレイクダウンとクラウド同期。

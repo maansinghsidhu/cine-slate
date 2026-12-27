@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">CineSlate</string>
+    <string name="brand_header">CINESLATE</string>
     <string name="tile_clapper_label">Digital Slate</string>
     <string name="widget_description">Active shoot progress, next camera setup, and 1-tap Digital Clapperboard launch.</string>
     <string name="shortcut_slate_short">Digital Slate</string>
@@ -14,22 +15,118 @@
     <string name="nav_slate">Slate</string>
     <string name="nav_optics">Optics</string>
     <string name="nav_prompter">Prompter</string>
+    <string name="cd_open_studio">Open Studio Pro and Sync Settings</string>
+    <string name="badge_pro">PRO</string>
+    <string name="badge_free">FREE</string>
 
+    <string name="shots_loading">Loading Production...</string>
+    <string name="shots_new_shoot_pro">+ Shoot</string>
+    <string name="shots_new_shoot">New Shoot</string>
+    <string name="shots_empty_title">No Setups Logged Yet</string>
+    <string name="shots_empty_body">Add your first camera setup manually or parse a Fountain script scene into structured shots.</string>
+    <string name="shots_add_first">Add First Shot</string>
+    <string name="shots_parse_script">Parse Script</string>
     <string name="action_add_shot">Add Shot</string>
+    <string name="action_gemini_breakdown">Gemini Breakdown</string>
     <string name="action_parse_script">Script Breakdown</string>
-    <string name="action_export_csv">Export CSV</string>
-    <string name="action_export_pdf">PDF Call Sheet</string>
-    <string name="action_clap_roll">Clap &amp; Roll</string>
-    <string name="action_cut_log">Cut &amp; Log Take</string>
+    <string name="action_export_csv">CSV</string>
+    <string name="action_export_pdf_pro">PDF Call Sheet</string>
+    <string name="action_export_pdf_locked">PDF (Pro)</string>
+
+    <string name="dialog_delete_shot_title">Delete Shot %1$s?</string>
+    <string name="dialog_delete_shot_body">Remove \"%1$s\" (%2$s %3$dmm) from the active shoot?</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="dialog_add_shot_title">Add Camera Setup</string>
+    <string name="field_scene">Scene</string>
+    <string name="field_lens_mm">Lens (mm)</string>
+    <string name="field_est_min">Est Min</string>
+    <string name="field_shot_description">Shot Description</string>
+    <string name="label_shot_size">Shot Size</string>
+    <string name="label_movement">Movement</string>
+    <string name="field_framing_note">Framing &amp; Lighting Note</string>
+
+    <string name="dialog_new_prod_title">New Production Shoot</string>
+    <string name="field_prod_title">Production Title</string>
+    <string name="field_director">Director</string>
+    <string name="field_dp">Director of Photography</string>
+    <string name="field_camera_body">Camera Body</string>
+    <string name="action_create_shoot">Create Shoot</string>
+
+    <string name="breakdown_title_pro">Gemini 2.5 Flash Script Breakdown</string>
+    <string name="breakdown_title_free">Fountain Script Breakdown</string>
+    <string name="breakdown_desc_pro">Uses Firebase AI Logic (gemini-2.5-flash) online or deterministic Fountain parser offline.</string>
+    <string name="breakdown_desc_free">Offline Fountain parser extracts scene headings, character coverage, and camera cues. Upgrade to Pro for Gemini 2.5 Flash semantic lens breakdown.</string>
+    <string name="field_breakdown_input">Paste Fountain / Screenplay Excerpt</string>
+    <string name="action_analyzing">Analyzing...</string>
+    <string name="action_analyze_scene">Analyze Scene</string>
+    <string name="action_append_shots">Append %1$d Shots</string>
+
+    <string name="slate_tap_to_clap">TAP SLATE TO CLAP &amp; SYNC</string>
+    <string name="slate_label_roll">ROLL</string>
+    <string name="slate_label_scene">SCENE</string>
+    <string name="slate_label_take">TAKE</string>
+    <string name="action_clap_roll">CLAP &amp; ROLL</string>
+    <string name="action_cut_log">CUT &amp; LOG TAKE</string>
+    <string name="action_take_inc">Take +1</string>
+    <string name="action_next_scene">Next Scene</string>
+    <string name="field_roll">Roll</string>
+    <string name="field_cam">Cam</string>
+    <string name="chip_mos">MOS (No Sound)</string>
+    <string name="chip_sync">SYNC Sound</string>
+    <string name="chip_circle_print">Circle Print</string>
+    <string name="field_take_note">Take Note (Optional)</string>
+    <string name="action_export_ale">Export ALE</string>
+    <string name="action_export_ale_locked">ALE (Pro)</string>
+    <string name="slate_empty_takes">Clap and Cut a take above to stamp SMPTE timecode into your roll log.</string>
+
+    <string name="optics_sensor_gate">Camera Sensor Gate</string>
+    <string name="optics_custom_sensor_pro">+ Custom Sensor</string>
+    <string name="optics_custom_sensor_locked">+ Custom (Pro)</string>
+    <string name="optics_aspect_guide">Aspect Frame Guide</string>
+    <string name="optics_anamorphic">Anamorphic Desqueeze</string>
+    <string name="dialog_custom_sensor_title">Add Custom Sensor Gate</string>
+    <string name="field_sensor_name">Camera / Gate Name</string>
+    <string name="field_sensor_width">Width (mm)</string>
+    <string name="field_sensor_height">Height (mm)</string>
+    <string name="field_sensor_coc">Circle of Confusion (mm)</string>
+    <string name="action_save_sensor">Save Sensor</string>
+
+    <string name="prompter_save_stage">Save &amp; Stage</string>
+    <string name="prompter_edit_script">Edit Script</string>
     <string name="action_roll_prompt">Roll Prompt</string>
     <string name="action_pause_prompt">Pause</string>
+    <string name="action_cue_top">Cue Top</string>
+    <string name="chip_mirror_x">Mirror X</string>
+    <string name="chip_flip_y">Flip Y</string>
     <string name="action_pip_hud">PiP HUD</string>
-    <string name="action_restore_purchases">Restore Purchases</string>
-    <string name="action_sign_in_google">Sign in with Google</string>
-    <string name="action_sync_now">Sync Shoot Now</string>
+    <string name="field_script_title">Script Title</string>
+    <string name="field_script_body">Teleprompter Script</string>
 
-    <string name="tier_free">Free Tier</string>
-    <string name="tier_pro">Pro Active</string>
     <string name="studio_title">CineSlate Studio &amp; Pro</string>
+    <string name="tier_free">FREE TIER</string>
+    <string name="tier_pro">PRO ACTIVE</string>
+    <string name="billing_pending_notice">Payment pending confirmation from Google Play. Pro tools unlock automatically once settled.</string>
+    <string name="action_owned">Owned</string>
+    <string name="action_upgrade">Upgrade</string>
+    <string name="action_restore_purchases">Restore Purchases</string>
+    <string name="label_test_pro_preview">Test Pro Preview</string>
+    <string name="cloud_offline_notice">Offline local-only build (Firebase config absent in preview CI).</string>
+    <string name="cloud_optional_notice" formatted="false">Core tools work 100% offline. Sign in optionally to sync Pro shoots across devices.</string>
+    <string name="action_sync_now">Sync Shoot Now</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+    <string name="section_productions_backups">Productions &amp; Local Backups</string>
+    <string name="action_export_json">Export JSON Backup</string>
+    <string name="action_import_json">Import JSON</string>
+    <string name="field_import_json">Paste Shoot Backup JSON</string>
+    <string name="action_restore_shoot">Restore Shoot</string>
+    <string name="section_monitor_hardware">Monitor &amp; Set Hardware</string>
+    <string name="pref_dynamic_color">Material You Dynamic Color</string>
+    <string name="pref_haptic_clap">Haptic Clapper Snap</string>
+    <string name="pref_torch_sync">Camera LED Torch Sync Pulse</string>
     <string name="privacy_policy_label">Privacy Policy &amp; Offline Guarantee</string>
+
+    <string name="widget_clap_slate">CLAP SLATE</string>
+    <string name="widget_shot_list">SHOT LIST</string>
 </resources>

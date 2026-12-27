@@ -1,1 +1,1 @@
-Lista de planos offline, claqueta digital, calculadora de lentes y prompter.
+Lista de planos offline, pizarra digital, calculadora FoV y teleprónter.

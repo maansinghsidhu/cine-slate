@@ -20,17 +20,15 @@ appId: com.northfield.cineslate
     direction: DOWN
 - tapOn:
     id: "slate_clap_button"
-- extendedWaitUntil:
-    visible: "CUT & LOG TAKE"
-    timeout: 5000
-- tapOn: "CUT & LOG TAKE"
+- assertVisible:
+    id: "slate_clap_button"
+- tapOn:
+    id: "slate_clap_button"
 - scrollUntilVisible:
     element:
       id: "slate_take_log_header"
     direction: DOWN
-- extendedWaitUntil:
-    visible: "SLATE TAKE LOG (2)"
-    timeout: 8000
+- assertVisible: "SLATE TAKE LOG (2)"
 - scrollUntilVisible:
     element:
       id: "slate_take_inc"

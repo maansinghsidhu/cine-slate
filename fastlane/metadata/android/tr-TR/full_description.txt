@@ -1,16 +1,16 @@
-CineSlate is the ultimate offline-first cinematography production suite built for indie film crews, directors, 1st ACs, DPs, and solo creators.
+CineSlate, bağımsız film ekipleri, yönetmenler, 1. kamera asistanları, Görüntü Yönetmenleri (DP) ve solo içerik üreticileri için tasarlanmış %100 çevrimdışı nihai sinematografi prodüksiyon paketidir.
 
-KEY FEATURES:
-- Split-Pane Field Clipboard: Organize scenes, shot sizes, focal lengths, camera movements, and estimated setup durations. Reorder shots, track completion, and export clean CSV shot lists.
-- Digital Clapperboard & SMPTE Slate: Hinged animated sticks with haptic snap, 1-frame optical sync flash, torch pulse, Roll/Scene/Take counters, MOS/Sync toggles, and live 23.976/24/25/29.97/30/60 fps SMPTE timecode.
-- Optical Lens FoV & Depth-of-Field HUD: Interactive Canvas framing comparator across Full-Frame, Super 35, ARRI Alexa 35, RED V-Raptor VV, MFT, and APS-C sensors with hyperfocal and near/far DoF calculation.
-- Offline Script Teleprompter & PiP Mode: WPM-calibrated smooth scroller with horizontal/vertical beam-splitter mirror flip, adjustable font size, lead-in countdown, and Android PiP floating HUD mode.
-- Quick Settings Tile & Glance Widget: Launch the Digital Clapperboard instantly from Quick Settings or check active slate status from your home screen.
+TEMEL ÖZELLİKLER:
+- Bölünmüş Saha Panosu: Sahneleri, plan boyutlarını, odak uzaklıklarını, kamera hareketlerini ve tahmini kurulum sürelerini organize edin. Planları yeniden sıralayın, ilerlemeyi takip edin ve temiz CSV plan listeleri dışa aktarın.
+- Dijital Klapa ve SMPTE Slate: Haptik snap özellikli hareketli klapa kolları, 1 kare optik senkronizasyon flaşı, lamba darbesi, Roll/Sahne/Tekrar sayaçları, MOS/Sync anahtarları ve saniyede 23.976/24/25/29.97/30/60 kare canlı SMPTE zaman kodu.
+- Lens FoV ve Alan Derinliği HUD: Tam Kare, Super 35, ARRI Alexa 35, RED V-Raptor VV, MFT ve APS-C sensörlerinde hiperfokal ve yakın/uzak DoF hesaplamalı interaktif tuval çerçeveleme karşılaştırıcı.
+- Çevrimdışı Senaryo Teleprompter & PiP Modu: Yatay/dikey ayna çevirme, ayarlanabilir yazı tipi boyutu, başlangıç geri sayımı ve Android PiP yüzen moduna sahip WPM kalibrasyonlu pürüzsüz kaydırıcı.
+- Hızlı Ayarlar Kutucuğu ve Glance Widget: Dijital klapayı Hızlı Ayarlar'dan anında başlatın veya ana ekranınızdan aktif klapa durumunu kontrol edin.
 
-CINE-SLATE PRO (Optional Upgrade):
-- Gemini 2.5 Flash Script-to-Shotlist Breakdown: Parse Fountain or plain-text screenplay scenes into structured shot lists with lens, movement, and setup time estimates (with deterministic offline fallback when disconnected).
-- Multi-Shoot Cloud Sync: Optional Google Sign-In (Credential Manager + Firebase Identity Platform Tenant) and Cloud Firestore sync across productions, shots, slate takes, scripts, and custom camera presets.
-- Client/DP Exports: PDF Call-Sheet & Storyboard Contact-Sheet plus ALE/CSV take-log export and multi-day schedule variance analytics.
-- Custom Camera Sensors & Anamorphic Desqueeze: Add custom sensor gates and 1.33x / 1.8x / 2.0x anamorphic desqueeze guides.
+CINE-SLATE PRO (İsteğe Bağlı Yükseltme):
+- Gemini 2.5 Flash Senaryo-Plan Listesi Dağılımı: Fountain veya düz metin senaryo sahnelerini lens, hareket ve kurulum süresi tahminleriyle yapılandırılmış plan listelerine ayrıştırın (bağlantı yokken deterministik çevrimdışı yedekle).
+- Çoklu Çekim Bulut Senkronizasyonu: İsteğe bağlı Google ile Giriş Yap (Credential Manager + Firebase Identity Platform) ve prodüksiyonlar, planlar, klapa alımları, senaryolar ve özel kamera ön ayarları arasında Cloud Firestore senkronizasyonu.
+- Müşteri ve DP Dışa Aktarımları: PDF Çağrı Listesi ve Storyboard İletişim Sayfası artı ALE/CSV alım günlüğü dışa aktarımı ve çok günlük program sapma analizleri.
+- Özel Kamera Sensörleri ve Anamorfik Sıkıştırma Giderme: Özel sensör pencereleri ve 1.33x / 1.8x / 2.0x anamorfik sıkıştırma giderme kılavuzları ekleyin.
 
-Operates 100% offline with zero mandatory sign-up wall. Your data stays securely on your device.
+Zorunlu kayıt duvarı olmaksızın %100 çevrimdışı çalışır. Verileriniz cihazınızda güvenle kalır.
