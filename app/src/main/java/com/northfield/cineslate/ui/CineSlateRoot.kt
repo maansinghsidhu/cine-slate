@@ -96,26 +96,13 @@ fun CineSlateRoot(
     val isPipActive by viewModel.isPipActive.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
-
-    LaunchedEffect(statusBanner) {
-        val msg = statusBanner ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(msg)
-        viewModel.clearStatusBanner()
-    }
-
-    LaunchedEffect(pendingShare) {
-        val payload = pendingShare ?: return@LaunchedEffect
-        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-            type = payload.mimeType
-            putExtra(Intent.EXTRA_STREAM, payload.uri)
-            putExtra(Intent.EXTRA_SUBJECT, payload.title)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        runCatching {
-            context.startActivity(Intent.createChooser(shareIntent, payload.title))
-        }
-        viewModel.clearPendingShare()
-    }
+    CineSlateEffects(
+        statusBanner = statusBanner,
+        pendingShare = pendingShare,
+        snackbarHostState = snackbarHostState,
+        context = context,
+        viewModel = viewModel,
+    )
 
     val (activeSensor, fovCalc, dofCalc) = remember(opticsState, allSensors) {
         viewModel.computeCurrentOptics()
@@ -138,51 +125,24 @@ fun CineSlateRoot(
                     onSaveScript = viewModel::saveScriptDocument,
                 )
             } else {
-                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                    val isSplitPane = maxWidth >= 600.dp
-                    Scaffold(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .windowInsetsPadding(WindowInsets.safeDrawing),
-                        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-                        topBar = {
-                            FieldClipboardTopStrip(
-                                productionTitle = activeProduction?.title ?: "CineSlate",
-                                rollSceneTake = "${slateState.roll}/${slateState.scene}/T${slateState.takeNumber}",
-                                isPro = entitlement.isPro,
-                                onOpenStudio = { viewModel.setShowStudioSheet(true) },
-                            )
-                        },
-                        bottomBar = {
-                            AnimatedVisibility(visible = !isSplitPane) {
-                                CineSlateBottomBar(
-                                    activeTab = activeTab,
-                                    onSelectTab = viewModel::selectTab,
-                                )
-                            }
-                        },
-                    ) { innerPadding ->
-                        CineSlateWorkspaceBody(
-                            isSplitPane = isSplitPane,
-                            activeTab = activeTab,
-                            viewModel = viewModel,
-                            activeProduction = activeProduction,
-                            shots = shots,
-                            takes = takes,
-                            activeScript = activeScript,
-                            allSensors = allSensors,
-                            scheduleSummary = scheduleSummary,
-                            slateState = slateState,
-                            opticsState = opticsState,
-                            fovCalc = fovCalc,
-                            dofCalc = dofCalc,
-                            isPro = entitlement.isPro,
-                            hapticClapEnabled = userPrefs.hapticClapEnabled,
-                            onEnterPipRequested = onEnterPipRequested,
-                            modifier = Modifier.padding(innerPadding),
-                        )
-                    }
-                }
+                CineSlateScaffoldShell(
+                    viewModel = viewModel,
+                    snackbarHostState = snackbarHostState,
+                    activeTab = activeTab,
+                    activeProduction = activeProduction,
+                    shots = shots,
+                    takes = takes,
+                    activeScript = activeScript,
+                    allSensors = allSensors,
+                    scheduleSummary = scheduleSummary,
+                    slateState = slateState,
+                    opticsState = opticsState,
+                    fovCalc = fovCalc,
+                    dofCalc = dofCalc,
+                    isPro = entitlement.isPro,
+                    hapticClapEnabled = userPrefs.hapticClapEnabled,
+                    onEnterPipRequested = onEnterPipRequested,
+                )
             }
 
             CineSlateOverlays(
@@ -199,6 +159,101 @@ fun CineSlateRoot(
                 showAddShotDialog = showAddShotDialog,
                 showNewProdDialog = showNewProdDialog,
                 showStudioSheet = showStudioSheet,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CineSlateEffects(
+    statusBanner: String?,
+    pendingShare: com.northfield.cineslate.ui.state.ExportSharePayload?,
+    snackbarHostState: SnackbarHostState,
+    context: android.content.Context,
+    viewModel: CineSlateViewModel,
+) {
+    LaunchedEffect(statusBanner) {
+        val msg = statusBanner ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(msg)
+        viewModel.clearStatusBanner()
+    }
+
+    LaunchedEffect(pendingShare) {
+        val payload = pendingShare ?: return@LaunchedEffect
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = payload.mimeType
+            putExtra(Intent.EXTRA_STREAM, payload.uri)
+            putExtra(Intent.EXTRA_SUBJECT, payload.title)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        runCatching {
+            context.startActivity(Intent.createChooser(shareIntent, payload.title))
+        }
+        viewModel.clearPendingShare()
+    }
+}
+
+@Composable
+private fun CineSlateScaffoldShell(
+    viewModel: CineSlateViewModel,
+    snackbarHostState: SnackbarHostState,
+    activeTab: FieldClipboardTab,
+    activeProduction: com.northfield.cineslate.data.local.ProductionEntity?,
+    shots: List<com.northfield.cineslate.data.local.ShotEntity>,
+    takes: List<com.northfield.cineslate.data.local.SlateTakeEntity>,
+    activeScript: com.northfield.cineslate.data.local.ScriptDocumentEntity?,
+    allSensors: List<com.northfield.cineslate.domain.CameraSensorPreset>,
+    scheduleSummary: com.northfield.cineslate.domain.ScheduleVarianceSummary,
+    slateState: com.northfield.cineslate.ui.state.SlateUiState,
+    opticsState: com.northfield.cineslate.ui.state.OpticsUiState,
+    fovCalc: com.northfield.cineslate.domain.FovCalculation,
+    dofCalc: com.northfield.cineslate.domain.DofCalculation,
+    isPro: Boolean,
+    hapticClapEnabled: Boolean,
+    onEnterPipRequested: () -> Unit,
+) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val isSplitPane = maxWidth >= 600.dp
+        Scaffold(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing),
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            topBar = {
+                FieldClipboardTopStrip(
+                    productionTitle = activeProduction?.title ?: "CineSlate",
+                    rollSceneTake = "${slateState.roll}/${slateState.scene}/T${slateState.takeNumber}",
+                    isPro = isPro,
+                    onOpenStudio = { viewModel.setShowStudioSheet(true) },
+                )
+            },
+            bottomBar = {
+                AnimatedVisibility(visible = !isSplitPane) {
+                    CineSlateBottomBar(
+                        activeTab = activeTab,
+                        onSelectTab = viewModel::selectTab,
+                    )
+                }
+            },
+        ) { innerPadding ->
+            CineSlateWorkspaceBody(
+                isSplitPane = isSplitPane,
+                activeTab = activeTab,
+                viewModel = viewModel,
+                activeProduction = activeProduction,
+                shots = shots,
+                takes = takes,
+                activeScript = activeScript,
+                allSensors = allSensors,
+                scheduleSummary = scheduleSummary,
+                slateState = slateState,
+                opticsState = opticsState,
+                fovCalc = fovCalc,
+                dofCalc = dofCalc,
+                isPro = isPro,
+                hapticClapEnabled = hapticClapEnabled,
+                onEnterPipRequested = onEnterPipRequested,
+                modifier = Modifier.padding(innerPadding),
             )
         }
     }

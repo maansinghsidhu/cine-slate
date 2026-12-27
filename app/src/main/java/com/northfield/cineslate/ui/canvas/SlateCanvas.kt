@@ -211,34 +211,13 @@ private fun SlateBodyPanel(
             )
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            SlateCell(
-                label = "ROLL",
-                value = roll,
-                ink = slateInk,
-                isFlashing = isFlashing,
-                modifier = Modifier.weight(1f),
-            )
-            SlateCell(
-                label = "SCENE",
-                value = scene,
-                ink = slateInk,
-                isFlashing = isFlashing,
-                modifier = Modifier.weight(1f),
-            )
-            SlateCell(
-                label = "TAKE",
-                value = takeNumber.toString().padStart(2, '0'),
-                ink = if (isFlashing) Color(0xFF111318) else CinePalette.DarkRecRed,
-                isFlashing = isFlashing,
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("slate_take_value"),
-            )
-        }
+        SlateRollSceneTakeRow(
+            roll = roll,
+            scene = scene,
+            takeNumber = takeNumber,
+            slateInk = slateInk,
+            isFlashing = isFlashing,
+        )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -265,6 +244,44 @@ private fun SlateBodyPanel(
             style = MaterialTheme.typography.labelSmall,
             color = if (isFlashing) Color(0xFF111318) else Color(0xFF9CA3AF),
             modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
+    }
+}
+
+@Composable
+private fun SlateRollSceneTakeRow(
+    roll: String,
+    scene: String,
+    takeNumber: Int,
+    slateInk: Color,
+    isFlashing: Boolean,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        SlateCell(
+            label = "ROLL",
+            value = roll,
+            ink = slateInk,
+            isFlashing = isFlashing,
+            modifier = Modifier.weight(1f),
+        )
+        SlateCell(
+            label = "SCENE",
+            value = scene,
+            ink = slateInk,
+            isFlashing = isFlashing,
+            modifier = Modifier.weight(1f),
+        )
+        SlateCell(
+            label = "TAKE",
+            value = takeNumber.toString().padStart(2, '0'),
+            ink = if (isFlashing) Color(0xFF111318) else CinePalette.DarkRecRed,
+            isFlashing = isFlashing,
+            modifier = Modifier
+                .weight(1f)
+                .testTag("slate_take_value"),
         )
     }
 }

@@ -532,66 +532,22 @@ fun AddShotDialog(
         onDismissRequest = onDismiss,
         title = { Text("Add Camera Setup") },
         text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = sceneCode,
-                        onValueChange = { sceneCode = it },
-                        label = { Text("Scene") },
-                        singleLine = true,
-                        modifier = Modifier
-                            .weight(0.4f)
-                            .testTag("dialog_shot_scene"),
-                    )
-                    OutlinedTextField(
-                        value = lensText,
-                        onValueChange = { lensText = it.filter { ch -> ch.isDigit() } },
-                        label = { Text("Lens (mm)") },
-                        singleLine = true,
-                        modifier = Modifier
-                            .weight(0.3f)
-                            .testTag("dialog_shot_lens"),
-                    )
-                    OutlinedTextField(
-                        value = minutesText,
-                        onValueChange = { minutesText = it.filter { ch -> ch.isDigit() } },
-                        label = { Text("Est Min") },
-                        singleLine = true,
-                        modifier = Modifier.weight(0.3f),
-                    )
-                }
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    label = { Text("Shot Description") },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("dialog_shot_title"),
-                )
-                ShotChipsSelector(
-                    label = "Shot Size",
-                    options = listOf("EWS", "WS", "MS", "MCU", "CU", "ECU", "OTS"),
-                    selected = shotSize,
-                    onSelect = { shotSize = it },
-                )
-                ShotChipsSelector(
-                    label = "Movement",
-                    options = listOf("STATIC", "DOLLY", "STEADICAM", "HANDHELD", "PAN", "TILT"),
-                    selected = movement,
-                    onSelect = { movement = it },
-                )
-                OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it },
-                    label = { Text("Framing & Lighting Note") },
-                    maxLines = 3,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            AddShotFormBody(
+                sceneCode = sceneCode,
+                lensText = lensText,
+                minutesText = minutesText,
+                title = title,
+                shotSize = shotSize,
+                movement = movement,
+                note = note,
+                onSceneChange = { sceneCode = it },
+                onLensChange = { lensText = it.filter { ch -> ch.isDigit() } },
+                onMinutesChange = { minutesText = it.filter { ch -> ch.isDigit() } },
+                onTitleChange = { title = it },
+                onShotSizeChange = { shotSize = it },
+                onMovementChange = { movement = it },
+                onNoteChange = { note = it },
+            )
         },
         confirmButton = {
             Button(
@@ -615,6 +571,85 @@ fun AddShotDialog(
             TextButton(onClick = onDismiss) { Text("Cancel") }
         },
     )
+}
+
+@Composable
+private fun AddShotFormBody(
+    sceneCode: String,
+    lensText: String,
+    minutesText: String,
+    title: String,
+    shotSize: String,
+    movement: String,
+    note: String,
+    onSceneChange: (String) -> Unit,
+    onLensChange: (String) -> Unit,
+    onMinutesChange: (String) -> Unit,
+    onTitleChange: (String) -> Unit,
+    onShotSizeChange: (String) -> Unit,
+    onMovementChange: (String) -> Unit,
+    onNoteChange: (String) -> Unit,
+) {
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = sceneCode,
+                onValueChange = onSceneChange,
+                label = { Text("Scene") },
+                singleLine = true,
+                modifier = Modifier
+                    .weight(0.4f)
+                    .testTag("dialog_shot_scene"),
+            )
+            OutlinedTextField(
+                value = lensText,
+                onValueChange = onLensChange,
+                label = { Text("Lens (mm)") },
+                singleLine = true,
+                modifier = Modifier
+                    .weight(0.3f)
+                    .testTag("dialog_shot_lens"),
+            )
+            OutlinedTextField(
+                value = minutesText,
+                onValueChange = onMinutesChange,
+                label = { Text("Est Min") },
+                singleLine = true,
+                modifier = Modifier.weight(0.3f),
+            )
+        }
+        OutlinedTextField(
+            value = title,
+            onValueChange = onTitleChange,
+            label = { Text("Shot Description") },
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("dialog_shot_title"),
+        )
+        ShotChipsSelector(
+            label = "Shot Size",
+            options = listOf("EWS", "WS", "MS", "MCU", "CU", "ECU", "OTS"),
+            selected = shotSize,
+            onSelect = onShotSizeChange,
+        )
+        ShotChipsSelector(
+            label = "Movement",
+            options = listOf("STATIC", "DOLLY", "STEADICAM", "HANDHELD", "PAN", "TILT"),
+            selected = movement,
+            onSelect = onMovementChange,
+        )
+        OutlinedTextField(
+            value = note,
+            onValueChange = onNoteChange,
+            label = { Text("Framing & Lighting Note") },
+            maxLines = 3,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -691,6 +726,85 @@ fun NewProductionDialog(
             TextButton(onClick = onDismiss) { Text("Cancel") }
         },
     )
+}
+
+@Composable
+private fun AddShotFormBody(
+    sceneCode: String,
+    lensText: String,
+    minutesText: String,
+    title: String,
+    shotSize: String,
+    movement: String,
+    note: String,
+    onSceneChange: (String) -> Unit,
+    onLensChange: (String) -> Unit,
+    onMinutesChange: (String) -> Unit,
+    onTitleChange: (String) -> Unit,
+    onShotSizeChange: (String) -> Unit,
+    onMovementChange: (String) -> Unit,
+    onNoteChange: (String) -> Unit,
+) {
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = sceneCode,
+                onValueChange = onSceneChange,
+                label = { Text("Scene") },
+                singleLine = true,
+                modifier = Modifier
+                    .weight(0.4f)
+                    .testTag("dialog_shot_scene"),
+            )
+            OutlinedTextField(
+                value = lensText,
+                onValueChange = onLensChange,
+                label = { Text("Lens (mm)") },
+                singleLine = true,
+                modifier = Modifier
+                    .weight(0.3f)
+                    .testTag("dialog_shot_lens"),
+            )
+            OutlinedTextField(
+                value = minutesText,
+                onValueChange = onMinutesChange,
+                label = { Text("Est Min") },
+                singleLine = true,
+                modifier = Modifier.weight(0.3f),
+            )
+        }
+        OutlinedTextField(
+            value = title,
+            onValueChange = onTitleChange,
+            label = { Text("Shot Description") },
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("dialog_shot_title"),
+        )
+        ShotChipsSelector(
+            label = "Shot Size",
+            options = listOf("EWS", "WS", "MS", "MCU", "CU", "ECU", "OTS"),
+            selected = shotSize,
+            onSelect = onShotSizeChange,
+        )
+        ShotChipsSelector(
+            label = "Movement",
+            options = listOf("STATIC", "DOLLY", "STEADICAM", "HANDHELD", "PAN", "TILT"),
+            selected = movement,
+            onSelect = onMovementChange,
+        )
+        OutlinedTextField(
+            value = note,
+            onValueChange = onNoteChange,
+            label = { Text("Framing & Lighting Note") },
+            maxLines = 3,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

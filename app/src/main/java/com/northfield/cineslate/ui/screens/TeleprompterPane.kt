@@ -92,30 +92,14 @@ fun TeleprompterPane(
     val words = TeleprompterEngine.countWords(bodyText)
     val durationSec = TeleprompterEngine.estimateReadDurationSeconds(bodyText, wpm)
 
-    LaunchedEffect(isPlaying, wpm, bodyText) {
-        if (!isPlaying) return@LaunchedEffect
-        var lastNanos = withFrameNanos { it }
-        while (isPlaying) {
-            val now = withFrameNanos { it }
-            val deltaSec = ((now - lastNanos) / 1_000_000_000f).coerceIn(0f, 0.1f)
-            lastNanos = now
-
-            val maxVal = stageScrollState.maxValue.toFloat()
-            if (maxVal > 0f) {
-                val pxPerSec = TeleprompterEngine.computeScrollPixelsPerSecond(
-                    scrollableRangePx = maxVal,
-                    scriptText = bodyText,
-                    wordsPerMinute = wpm,
-                ).coerceAtLeast(18f)
-                val nextPx = (stageScrollState.value + pxPerSec * deltaSec).coerceAtMost(maxVal)
-                stageScrollState.scrollTo(nextPx.toInt())
-                scrollFrac = nextPx / maxVal
-                if (nextPx >= maxVal) {
-                    isPlaying = false
-                }
-            }
-        }
-    }
+    TeleprompterAutoScrollEffect(
+        isPlaying = isPlaying,
+        wpm = wpm,
+        bodyText = bodyText,
+        stageScrollState = stageScrollState,
+        onProgress = { scrollFrac = it },
+        onFinished = { isPlaying = false },
+    )
 
     if (isPipActive) {
         TeleprompterPipView(
@@ -192,6 +176,41 @@ fun TeleprompterPane(
                 scrollState = stageScrollState,
                 modifier = Modifier.weight(1f),
             )
+        }
+    }
+}
+
+@Composable
+private fun TeleprompterAutoScrollEffect(
+    isPlaying: Boolean,
+    wpm: Int,
+    bodyText: String,
+    stageScrollState: androidx.compose.foundation.ScrollState,
+    onProgress: (Float) -> Unit,
+    onFinished: () -> Unit,
+) {
+    LaunchedEffect(isPlaying, wpm, bodyText) {
+        if (!isPlaying) return@LaunchedEffect
+        var lastNanos = withFrameNanos { it }
+        while (isPlaying) {
+            val now = withFrameNanos { it }
+            val deltaSec = ((now - lastNanos) / 1_000_000_000f).coerceIn(0f, 0.1f)
+            lastNanos = now
+
+            val maxVal = stageScrollState.maxValue.toFloat()
+            if (maxVal > 0f) {
+                val pxPerSec = TeleprompterEngine.computeScrollPixelsPerSecond(
+                    scrollableRangePx = maxVal,
+                    scriptText = bodyText,
+                    wordsPerMinute = wpm,
+                ).coerceAtLeast(18f)
+                val nextPx = (stageScrollState.value + pxPerSec * deltaSec).coerceAtMost(maxVal)
+                stageScrollState.scrollTo(nextPx.toInt())
+                onProgress(nextPx / maxVal)
+                if (nextPx >= maxVal) {
+                    onFinished()
+                }
+            }
         }
     }
 }
