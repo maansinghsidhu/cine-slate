@@ -88,7 +88,8 @@ jobs:
       - name: Build R8 Release APK & Debug APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
+          ./gradlew assembleDebug --no-daemon
 
       - name: 16 KB Page-Size Alignment Check (Android 15/16 Compliance)
         run: |
