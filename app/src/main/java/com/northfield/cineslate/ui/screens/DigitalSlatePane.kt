@@ -35,7 +35,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.cineslate.R
 import com.northfield.cineslate.data.local.ProductionEntity
 import com.northfield.cineslate.data.local.SlateTakeEntity
 import com.northfield.cineslate.domain.SmpteFrameRate
@@ -85,7 +87,7 @@ fun DigitalSlatePane(
     ) {
         item(key = "clapper_canvas") {
             HingedClapperboardCanvas(
-                productionTitle = production?.title ?: "CineSlate",
+                productionTitle = production?.title ?: stringResource(R.string.app_name),
                 director = production?.director.orEmpty(),
                 dp = production?.dp.orEmpty(),
                 roll = slateState.roll,
@@ -105,47 +107,64 @@ fun DigitalSlatePane(
         item(key = "slate_controls") {
             SlateControlsCard(
                 slateState = slateState,
-                onClapClick = triggerClap,
+                onTriggerClap = triggerClap,
                 onUpdateMeta = onUpdateMeta,
             )
         }
 
         item(key = "take_log_header") {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "SLATE TAKE LOG (${takes.size})",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.testTag("slate_take_log_header"),
-                )
-                OutlinedButton(
-                    onClick = onExportAleClick,
-                    modifier = Modifier.testTag("export_ale_button"),
-                ) {
-                    Text(if (isPro) "Export ALE" else "ALE (Pro)")
-                }
-            }
+            SlateTakeLogHeader(
+                takeCount = takes.size,
+                isPro = isPro,
+                onExportAleClick = onExportAleClick,
+            )
         }
 
         if (takes.isEmpty()) {
             item(key = "empty_takes") {
                 Text(
-                    text = "Clap and Cut a take above to stamp SMPTE timecode into your roll log.",
+                    text = stringResource(R.string.slate_empty_takes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         } else {
             items(items = takes, key = { it.id }) { take ->
-                TakeLogCard(
+                SlateTakeCard(
                     take = take,
-                    onToggleCircled = { onToggleTakeCircled(take) },
-                    onDelete = { onDeleteTake(take.id) },
+                    onToggleTakeCircled = { onToggleTakeCircled(take) },
+                    onDeleteTake = { onDeleteTake(take.id) },
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun SlateTakeLogHeader(
+    takeCount: Int,
+    isPro: Boolean,
+    onExportAleClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "SLATE TAKE LOG ($takeCount)",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.testTag("slate_take_log_header"),
+        )
+        OutlinedButton(
+            onClick = onExportAleClick,
+            modifier = Modifier.testTag("export_ale_button"),
+        ) {
+            Text(
+                stringResource(
+                    if (isPro) R.string.action_export_ale else R.string.action_export_ale_locked,
+                ),
+            )
         }
     }
 }
@@ -154,7 +173,7 @@ fun DigitalSlatePane(
 @Composable
 private fun SlateControlsCard(
     slateState: SlateUiState,
-    onClapClick: () -> Unit,
+    onTriggerClap: () -> Unit,
     onUpdateMeta: (
         roll: String?,
         scene: String?,
@@ -176,39 +195,11 @@ private fun SlateControlsCard(
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(
-                    onClick = onClapClick,
-                    colors = if (slateState.isRolling) {
-                        ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                    } else {
-                        ButtonDefaults.buttonColors()
-                    },
-                    modifier = Modifier.testTag("slate_clap_button"),
-                ) {
-                    Text(if (slateState.isRolling) "CUT & LOG TAKE" else "CLAP & ROLL")
-                }
-                OutlinedButton(
-                    onClick = {
-                        onUpdateMeta(null, null, slateState.takeNumber + 1, null, null, null, null, null)
-                    },
-                    modifier = Modifier.testTag("slate_take_inc"),
-                ) {
-                    Text("Take +1")
-                }
-                OutlinedButton(
-                    onClick = {
-                        val nextScene = TimecodeEngine.nextSceneCode(slateState.scene)
-                        onUpdateMeta(null, nextScene, 1, null, null, null, null, null)
-                    },
-                    modifier = Modifier.testTag("slate_scene_next"),
-                ) {
-                    Text("Next Scene")
-                }
-            }
+            SlateActionButtonsRow(
+                slateState = slateState,
+                onTriggerClap = onTriggerClap,
+                onUpdateMeta = onUpdateMeta,
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -217,32 +208,32 @@ private fun SlateControlsCard(
                 OutlinedTextField(
                     value = slateState.roll,
                     onValueChange = { onUpdateMeta(it, null, null, null, null, null, null, null) },
-                    label = { Text("Roll") },
+                    label = { Text(stringResource(R.string.field_roll)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
                 OutlinedTextField(
                     value = slateState.scene,
                     onValueChange = { onUpdateMeta(null, it, null, null, null, null, null, null) },
-                    label = { Text("Scene") },
+                    label = { Text(stringResource(R.string.field_scene)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
                 OutlinedTextField(
                     value = slateState.cameraTag,
                     onValueChange = { onUpdateMeta(null, null, null, it, null, null, null, null) },
-                    label = { Text("Cam") },
+                    label = { Text(stringResource(R.string.field_cam)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
             }
 
-            SlateFlagsAndFpsRow(slateState = slateState, onUpdateMeta = onUpdateMeta)
+            SlateOptionChipsRow(slateState = slateState, onUpdateMeta = onUpdateMeta)
 
             OutlinedTextField(
                 value = slateState.takeNotes,
                 onValueChange = { onUpdateMeta(null, null, null, null, null, null, it, null) },
-                label = { Text("Take Note (Optional)") },
+                label = { Text(stringResource(R.string.field_take_note)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -252,7 +243,64 @@ private fun SlateControlsCard(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SlateFlagsAndFpsRow(
+private fun SlateActionButtonsRow(
+    slateState: SlateUiState,
+    onTriggerClap: () -> Unit,
+    onUpdateMeta: (
+        roll: String?,
+        scene: String?,
+        takeNumber: Int?,
+        cameraTag: String?,
+        isMos: Boolean?,
+        isCircledNext: Boolean?,
+        takeNotes: String?,
+        fps: SmpteFrameRate?,
+    ) -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Button(
+            onClick = onTriggerClap,
+            colors = if (slateState.isRolling) {
+                ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+            } else {
+                ButtonDefaults.buttonColors()
+            },
+            modifier = Modifier.testTag("slate_clap_button"),
+        ) {
+            Text(
+                stringResource(
+                    if (slateState.isRolling) R.string.action_cut_log else R.string.action_clap_roll,
+                ),
+            )
+        }
+
+        OutlinedButton(
+            onClick = {
+                onUpdateMeta(null, null, slateState.takeNumber + 1, null, null, null, null, null)
+            },
+            modifier = Modifier.testTag("slate_take_inc"),
+        ) {
+            Text(stringResource(R.string.action_take_inc))
+        }
+
+        OutlinedButton(
+            onClick = {
+                val nextScene = TimecodeEngine.nextSceneCode(slateState.scene)
+                onUpdateMeta(null, nextScene, 1, null, null, null, null, null)
+            },
+            modifier = Modifier.testTag("slate_scene_next"),
+        ) {
+            Text(stringResource(R.string.action_next_scene))
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SlateOptionChipsRow(
     slateState: SlateUiState,
     onUpdateMeta: (
         roll: String?,
@@ -272,14 +320,16 @@ private fun SlateFlagsAndFpsRow(
         FilterChip(
             selected = slateState.isMos,
             onClick = { onUpdateMeta(null, null, null, null, !slateState.isMos, null, null, null) },
-            label = { Text(if (slateState.isMos) "MOS (No Sound)" else "SYNC Sound") },
+            label = {
+                Text(stringResource(if (slateState.isMos) R.string.chip_mos else R.string.chip_sync))
+            },
         )
         FilterChip(
             selected = slateState.isCircledNext,
             onClick = {
                 onUpdateMeta(null, null, null, null, null, !slateState.isCircledNext, null, null)
             },
-            label = { Text("Circle Print") },
+            label = { Text(stringResource(R.string.chip_circle_print)) },
         )
         SmpteFrameRate.entries.forEach { rate ->
             FilterChip(
@@ -292,11 +342,13 @@ private fun SlateFlagsAndFpsRow(
 }
 
 @Composable
-private fun TakeLogCard(
+private fun SlateTakeCard(
     take: SlateTakeEntity,
-    onToggleCircled: () -> Unit,
-    onDelete: () -> Unit,
+    onToggleTakeCircled: () -> Unit,
+    onDeleteTake: () -> Unit,
 ) {
+    val durationBrief = TimecodeEngine.formatDurationBrief(take.timecodeDurationMs)
+    val audioTag = if (take.isMos) "MOS" else "SYNC"
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
@@ -313,10 +365,8 @@ private fun TakeLogCard(
                     text = "${take.roll} · Sc ${take.scene} · Tk ${take.takeNumber}",
                     style = monoMetricStyle(sizeSp = 15, bold = true),
                 )
-                val duration = TimecodeEngine.formatDurationBrief(take.timecodeDurationMs)
-                val syncTag = if (take.isMos) "MOS" else "SYNC"
                 Text(
-                    text = "${take.timecodeStart} ($duration) · ${take.fps} · $syncTag",
+                    text = "${take.timecodeStart} ($durationBrief) · ${take.fps} · $audioTag",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.secondary,
                 )
@@ -329,7 +379,7 @@ private fun TakeLogCard(
                 }
             }
             Spacer(Modifier.width(6.dp))
-            IconButton(onClick = onToggleCircled) {
+            IconButton(onClick = onToggleTakeCircled) {
                 Icon(
                     imageVector = if (take.isCircled) Icons.Outlined.Star else Icons.Outlined.StarBorder,
                     contentDescription = "Toggle circle print take",
@@ -340,7 +390,7 @@ private fun TakeLogCard(
                     },
                 )
             }
-            IconButton(onClick = onDelete) {
+            IconButton(onClick = onDeleteTake) {
                 Icon(Icons.Outlined.Delete, contentDescription = "Delete take")
             }
         }

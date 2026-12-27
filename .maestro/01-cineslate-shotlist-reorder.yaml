@@ -1,0 +1,47 @@
+appId: com.northfield.cineslate
+---
+- launchApp:
+    appId: com.northfield.cineslate
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "add_shot_button"
+    timeout: 15000
+- assertVisible: "Neon Harbor — Reel 01"
+- assertVisible: "1/4 SHOTS"
+- takeScreenshot: "01-shots-home"
+- tapOn:
+    id: "add_shot_button"
+- extendedWaitUntil:
+    visible:
+      id: "dialog_shot_title"
+    timeout: 5000
+- tapOn:
+    id: "dialog_shot_title"
+- inputText: "Rooftop Helicopter Pullback"
+- hideKeyboard
+- tapOn:
+    id: "dialog_shot_save"
+- extendedWaitUntil:
+    visible: "1/5 SHOTS"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Rooftop Helicopter Pullback"
+    direction: DOWN
+- assertVisible: "Rooftop Helicopter Pullback"
+- scrollUntilVisible:
+    element:
+      id: "shot_toggle_2"
+    direction: UP
+- tapOn:
+    id: "shot_toggle_2"
+- tapOn:
+    id: "shot_move_up_2"
+- scrollUntilVisible:
+    element:
+      id: "shots_progress_label"
+    direction: UP
+- extendedWaitUntil:
+    visible: "2/5 SHOTS"
+    timeout: 8000
+- takeScreenshot: "01-shots-reordered"

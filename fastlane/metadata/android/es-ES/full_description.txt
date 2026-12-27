@@ -1,16 +1,16 @@
-CineSlate is the ultimate offline-first cinematography production suite built for indie film crews, directors, 1st ACs, DPs, and solo creators.
+CineSlate es la suite de producción cinematográfica definitiva con funcionamiento 100% offline, diseñada para equipos independientes, directores, primeros asistentes, directores de fotografía y creadores en solitario.
 
-KEY FEATURES:
-- Split-Pane Field Clipboard: Organize scenes, shot sizes, focal lengths, camera movements, and estimated setup durations. Reorder shots, track completion, and export clean CSV shot lists.
-- Digital Clapperboard & SMPTE Slate: Hinged animated sticks with haptic snap, 1-frame optical sync flash, torch pulse, Roll/Scene/Take counters, MOS/Sync toggles, and live 23.976/24/25/29.97/30/60 fps SMPTE timecode.
-- Optical Lens FoV & Depth-of-Field HUD: Interactive Canvas framing comparator across Full-Frame, Super 35, ARRI Alexa 35, RED V-Raptor VV, MFT, and APS-C sensors with hyperfocal and near/far DoF calculation.
-- Offline Script Teleprompter & PiP Mode: WPM-calibrated smooth scroller with horizontal/vertical beam-splitter mirror flip, adjustable font size, lead-in countdown, and Android PiP floating HUD mode.
-- Quick Settings Tile & Glance Widget: Launch the Digital Clapperboard instantly from Quick Settings or check active slate status from your home screen.
+CARACTERÍSTICAS PRINCIPALES:
+- Portapapeles de Campo Dividido: Organiza escenas, tamaños de plano, distancias focales, movimientos de cámara y duraciones estimadas. Reordena planos, realiza un seguimiento del progreso y exporta listas limpias en CSV.
+- Pizarra Digital y Claqueta SMPTE: Varillas articuladas animadas con chasquido háptico, destello de sincronización óptica de 1 fotograma, pulso de antorcha, contadores de rollo/escena/toma, interruptores MOS/Sync y código de tiempo SMPTE en vivo a 23.976/24/25/29.97/30/60 fps.
+- FoV de Lentes y HUD de Profundidad de Campo: Comparador interactivo de encuadre en lienzo Canvas para Full-Frame, Super 35, ARRI Alexa 35, RED V-Raptor VV, MFT y sensores APS-C con cálculo hiperfocal y DoF cercano/lejano.
+- Teleprónter de Guion Offline y Modo PiP: Desplazamiento fluido calibrado por WPM con inversión de espejo divisor de haz horizontal/vertical, tamaño de fuente ajustable, cuenta atrás y modo flotante PiP de Android.
+- Panel de Ajustes Rápidos y Widget Glance: Inicia la pizarra digital instantáneamente desde Ajustes Rápidos o comprueba el estado activo desde tu pantalla de inicio.
 
-CINE-SLATE PRO (Optional Upgrade):
-- Gemini 2.5 Flash Script-to-Shotlist Breakdown: Parse Fountain or plain-text screenplay scenes into structured shot lists with lens, movement, and setup time estimates (with deterministic offline fallback when disconnected).
-- Multi-Shoot Cloud Sync: Optional Google Sign-In (Credential Manager + Firebase Identity Platform Tenant) and Cloud Firestore sync across productions, shots, slate takes, scripts, and custom camera presets.
-- Client/DP Exports: PDF Call-Sheet & Storyboard Contact-Sheet plus ALE/CSV take-log export and multi-day schedule variance analytics.
-- Custom Camera Sensors & Anamorphic Desqueeze: Add custom sensor gates and 1.33x / 1.8x / 2.0x anamorphic desqueeze guides.
+CINE-SLATE PRO (Actualización Opcional):
+- Desglose de Guion a Planos con Gemini 2.5 Flash: Analiza escenas de guion Fountain o texto plano en listas de planos estructuradas con estimaciones de lente, movimiento y tiempo de configuración (con alternativa determinista offline cuando no hay conexión).
+- Sincronización en la Nube Multi-Rodaje: Google Sign-In opcional (Credential Manager + Firebase Identity Platform) y sincronización con Cloud Firestore en producciones, planos, tomas de pizarra, guiones y preajustes de cámara personalizados.
+- Exportaciones para Clientes y DP: Hoja de llamada en PDF, hoja de contactos de storyboard, exportación de registro de tomas ALE/CSV y análisis de varianza de programación multidía.
+- Sensores de Cámara Personalizados y Descompresión Anamórfica: Añade ventanas de sensores personalizadas y guías de descompresión anamórfica 1.33x / 1.8x / 2.0x.
 
-Operates 100% offline with zero mandatory sign-up wall. Your data stays securely on your device.
+Funciona 100% offline sin muro de registro obligatorio. Tus datos permanecen seguros en tu dispositivo.

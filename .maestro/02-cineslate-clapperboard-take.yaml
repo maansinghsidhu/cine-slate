@@ -1,0 +1,43 @@
+appId: com.northfield.cineslate
+---
+- launchApp:
+    appId: com.northfield.cineslate
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "nav_slate"
+    timeout: 15000
+- tapOn:
+    id: "nav_slate"
+- extendedWaitUntil:
+    visible:
+      id: "clapperboard_canvas"
+    timeout: 8000
+- takeScreenshot: "02-slate-ready"
+- scrollUntilVisible:
+    element:
+      id: "slate_clap_button"
+    direction: DOWN
+- tapOn:
+    id: "slate_clap_button"
+- assertVisible:
+    id: "slate_clap_button"
+- tapOn:
+    id: "slate_clap_button"
+- scrollUntilVisible:
+    element:
+      id: "slate_take_log_header"
+    direction: DOWN
+- assertVisible: "SLATE TAKE LOG (2)"
+- scrollUntilVisible:
+    element:
+      id: "slate_take_inc"
+    direction: UP
+- tapOn:
+    id: "slate_take_inc"
+- scrollUntilVisible:
+    element:
+      id: "slate_take_value"
+    direction: UP
+- assertVisible: "03"
+- takeScreenshot: "02-slate-take-logged"

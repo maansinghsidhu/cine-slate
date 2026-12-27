@@ -1,16 +1,16 @@
-CineSlate is the ultimate offline-first cinematography production suite built for indie film crews, directors, 1st ACs, DPs, and solo creators.
+CineSlate adalah suite produksi sinematografi 100% offline terbaik yang dibangun untuk kru film independen, sutradara, 1st AC, DP, dan kreator solo.
 
-KEY FEATURES:
-- Split-Pane Field Clipboard: Organize scenes, shot sizes, focal lengths, camera movements, and estimated setup durations. Reorder shots, track completion, and export clean CSV shot lists.
-- Digital Clapperboard & SMPTE Slate: Hinged animated sticks with haptic snap, 1-frame optical sync flash, torch pulse, Roll/Scene/Take counters, MOS/Sync toggles, and live 23.976/24/25/29.97/30/60 fps SMPTE timecode.
-- Optical Lens FoV & Depth-of-Field HUD: Interactive Canvas framing comparator across Full-Frame, Super 35, ARRI Alexa 35, RED V-Raptor VV, MFT, and APS-C sensors with hyperfocal and near/far DoF calculation.
-- Offline Script Teleprompter & PiP Mode: WPM-calibrated smooth scroller with horizontal/vertical beam-splitter mirror flip, adjustable font size, lead-in countdown, and Android PiP floating HUD mode.
-- Quick Settings Tile & Glance Widget: Launch the Digital Clapperboard instantly from Quick Settings or check active slate status from your home screen.
+FITUR UTAMA:
+- Papan Klip Bidang Terbagi: Atur adegan, ukuran shot, focal length, gerakan kamera, dan perkiraan durasi setup. Susun ulang shot, lacak progres, dan ekspor daftar shot CSV yang rapi.
+- Clapperboard Digital & SMPTE Slate: Batang engsel animasi dengan snap haptik, flash sinkronisasi optik 1-frame, pulsa senter, penghitung Roll/Scene/Take, tombol MOS/Sync, dan timecode SMPTE langsung pada 23.976/24/25/29.97/30/60 fps.
+- FoV Lensa & HUD Kedalaman Lapangan: Pembanding framing kanvas interaktif di seluruh sensor Full-Frame, Super 35, ARRI Alexa 35, RED V-Raptor VV, MFT, dan APS-C dengan perhitungan hiperfokal dan DoF dekat/jauh.
+- Teleprompter Skrip Offline & Mode PiP: Scroller halus terkalibrasi WPM dengan flip cermin horizontal/vertikal, ukuran font yang dapat disesuaikan, hitung mundur, dan mode mengambang PiP Android.
+- Ubin Pengaturan Cepat & Widget Glance: Luncurkan clapperboard digital secara instan dari Pengaturan Cepat atau periksa status slate aktif dari layar beranda Anda.
 
-CINE-SLATE PRO (Optional Upgrade):
-- Gemini 2.5 Flash Script-to-Shotlist Breakdown: Parse Fountain or plain-text screenplay scenes into structured shot lists with lens, movement, and setup time estimates (with deterministic offline fallback when disconnected).
-- Multi-Shoot Cloud Sync: Optional Google Sign-In (Credential Manager + Firebase Identity Platform Tenant) and Cloud Firestore sync across productions, shots, slate takes, scripts, and custom camera presets.
-- Client/DP Exports: PDF Call-Sheet & Storyboard Contact-Sheet plus ALE/CSV take-log export and multi-day schedule variance analytics.
-- Custom Camera Sensors & Anamorphic Desqueeze: Add custom sensor gates and 1.33x / 1.8x / 2.0x anamorphic desqueeze guides.
+CINE-SLATE PRO (Pembaruan Opsional):
+- Analisis Skrip ke Daftar Shot Gemini 2.5 Flash: Parsing adegan skrip Fountain atau teks biasa ke dalam daftar shot terstruktur dengan perkiraan lensa, gerakan, dan waktu setup (dengan fallback offline deterministik saat terputus).
+- Sinkronisasi Cloud Multi-Syuting: Google Sign-In opsional (Credential Manager + Firebase Identity Platform) dan sinkronisasi Cloud Firestore di seluruh produksi, shot, take slate, skrip, dan preset kamera kustom.
+- Ekspor Klien/DP: Call Sheet PDF & Contact Sheet Storyboard ditambah ekspor log take ALE/CSV dan analisis varians jadwal multi-hari.
+- Sensor Kamera Kustom & Desqueeze Anamorfik: Tambahkan jendela sensor kustom dan panduan desqueeze anamorfik 1.33x / 1.8x / 2.0x.
 
-Operates 100% offline with zero mandatory sign-up wall. Your data stays securely on your device.
+Beroperasi 100% offline tanpa dinding pendaftaran wajib. Data Anda tetap aman di perangkat Anda.

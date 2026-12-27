@@ -28,6 +28,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.northfield.cineslate.MainActivity
+import com.northfield.cineslate.R
 import com.northfield.cineslate.data.local.CineSlateDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -44,19 +45,26 @@ class CineSlateGlanceWidget : GlanceAppWidget() {
                     val shots = dao.getShotsOnce(active.id)
                     val done = shots.count { it.isCompleted }
                     val next = shots.firstOrNull { !it.isCompleted }
-                    Triple(active.title, "$done/${shots.size} shots", next?.let { "${it.sceneCode} ${it.lensMm}mm" } ?: "All Wrapped")
+                    Triple(active.title, "$done/${shots.size}", next?.let { "${it.sceneCode} ${it.lensMm}mm" } ?: "Wrapped")
                 } else {
-                    Triple("CineSlate", "Ready on Set", "Tap Slate to Roll")
+                    Triple(context.getString(R.string.app_name), "0/0", context.getString(R.string.nav_slate))
                 }
-            }.getOrDefault(Triple("CineSlate", "Offline Set Ready", "Tap to Open"))
+            }.getOrDefault(Triple(context.getString(R.string.app_name), "0/0", context.getString(R.string.nav_slate)))
         }
+
+        val clapLabel = context.getString(R.string.widget_clap_slate)
+        val shotsLabel = context.getString(R.string.widget_shot_list)
+        val brand = context.getString(R.string.brand_header)
 
         provideContent {
             WidgetContent(
                 context = context,
+                brandHeader = brand,
                 productionTitle = summary.first,
                 progressLabel = summary.second,
                 nextShotLabel = summary.third,
+                clapLabel = clapLabel,
+                shotsLabel = shotsLabel,
             )
         }
     }
@@ -64,9 +72,12 @@ class CineSlateGlanceWidget : GlanceAppWidget() {
     @Composable
     private fun WidgetContent(
         context: Context,
+        brandHeader: String,
         productionTitle: String,
         progressLabel: String,
         nextShotLabel: String,
+        clapLabel: String,
+        shotsLabel: String,
     ) {
         val slateIntent = Intent(context, MainActivity::class.java).apply {
             action = MainActivity.ACTION_LAUNCH_SLATE
@@ -83,7 +94,7 @@ class CineSlateGlanceWidget : GlanceAppWidget() {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "CINESLATE · $progressLabel",
+                text = "$brandHeader · $progressLabel",
                 style = TextStyle(
                     color = ColorProvider(Color(0xFFFFB300)),
                     fontSize = 11.sp,
@@ -101,7 +112,7 @@ class CineSlateGlanceWidget : GlanceAppWidget() {
                 maxLines = 1,
             )
             Text(
-                text = "Next: $nextShotLabel",
+                text = nextShotLabel,
                 style = TextStyle(
                     color = ColorProvider(Color(0xFF9CA3AF)),
                     fontSize = 12.sp,
@@ -111,7 +122,7 @@ class CineSlateGlanceWidget : GlanceAppWidget() {
             Spacer(GlanceModifier.height(8.dp))
             Row(modifier = GlanceModifier.fillMaxWidth()) {
                 Text(
-                    text = "CLAP SLATE",
+                    text = clapLabel,
                     style = TextStyle(
                         color = ColorProvider(Color(0xFFFFFFFF)),
                         fontSize = 12.sp,
@@ -124,7 +135,7 @@ class CineSlateGlanceWidget : GlanceAppWidget() {
                 )
                 Spacer(GlanceModifier.width(8.dp))
                 Text(
-                    text = "SHOT LIST",
+                    text = shotsLabel,
                     style = TextStyle(
                         color = ColorProvider(Color(0xFFF3F4F6)),
                         fontSize = 12.sp,

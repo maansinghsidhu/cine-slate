@@ -1,16 +1,16 @@
-CineSlate is the ultimate offline-first cinematography production suite built for indie film crews, directors, 1st ACs, DPs, and solo creators.
+CineSlate 是专为独立电影剧组、导演、大助（1st AC）、摄影指导（DP）及独立创作者打造的 100% 离线专业影视制作套件。
 
-KEY FEATURES:
-- Split-Pane Field Clipboard: Organize scenes, shot sizes, focal lengths, camera movements, and estimated setup durations. Reorder shots, track completion, and export clean CSV shot lists.
-- Digital Clapperboard & SMPTE Slate: Hinged animated sticks with haptic snap, 1-frame optical sync flash, torch pulse, Roll/Scene/Take counters, MOS/Sync toggles, and live 23.976/24/25/29.97/30/60 fps SMPTE timecode.
-- Optical Lens FoV & Depth-of-Field HUD: Interactive Canvas framing comparator across Full-Frame, Super 35, ARRI Alexa 35, RED V-Raptor VV, MFT, and APS-C sensors with hyperfocal and near/far DoF calculation.
-- Offline Script Teleprompter & PiP Mode: WPM-calibrated smooth scroller with horizontal/vertical beam-splitter mirror flip, adjustable font size, lead-in countdown, and Android PiP floating HUD mode.
-- Quick Settings Tile & Glance Widget: Launch the Digital Clapperboard instantly from Quick Settings or check active slate status from your home screen.
+核心功能：
+- 动态分栏剪贴板：井井有条地管理场次、景别、焦距、运镜方式与预估布光时间。支持镜头重排、进度追踪及一键导出干净的 CSV 分镜头表。
+- 数字场记板与 SMPTE 时间码：带触觉震动反馈的动态打板杆、1帧光学同步闪光灯、补光灯脉冲、卷号/场/条计数器、MOS/同期声切换，以及支持 23.976/24/25/29.97/30/60 fps 的实时 SMPTE 时间码。
+- 镜头视场角与景深 HUD：全画幅、Super 35、ARRI Alexa 35、RED V-Raptor VV、MFT 及 APS-C 传感器交互式取景比较器，支持超焦距与近/远景深计算。
+- 离线剧本提词器与画中画模式：WPM 校准平滑滚动器，支持水平/垂直镜像翻转、字号调节、倒计时及 Android 画中画悬浮窗模式。
+- 快捷设置磁贴与 Glance 小组件：从快捷设置面板秒开数字场记板，或在主屏幕实时查看场记状态。
 
-CINE-SLATE PRO (Optional Upgrade):
-- Gemini 2.5 Flash Script-to-Shotlist Breakdown: Parse Fountain or plain-text screenplay scenes into structured shot lists with lens, movement, and setup time estimates (with deterministic offline fallback when disconnected).
-- Multi-Shoot Cloud Sync: Optional Google Sign-In (Credential Manager + Firebase Identity Platform Tenant) and Cloud Firestore sync across productions, shots, slate takes, scripts, and custom camera presets.
-- Client/DP Exports: PDF Call-Sheet & Storyboard Contact-Sheet plus ALE/CSV take-log export and multi-day schedule variance analytics.
-- Custom Camera Sensors & Anamorphic Desqueeze: Add custom sensor gates and 1.33x / 1.8x / 2.0x anamorphic desqueeze guides.
+CINE-SLATE PRO（可选升级）：
+- Gemini 2.5 Flash 智能剧本拆解：自动将 Fountain 格式或纯文本剧本场景解析为包含镜头、运镜和布光时间估算的结构化分镜头表（离线时自动切换至确定性本地解析器）。
+- 多拍摄项目云端同步：可选 Google 登录（Credential Manager + Firebase 身份平台）并通过 Cloud Firestore 同步拍摄项目、分镜头、场记条、剧本与自定义相机预设。
+- 客户与摄影指导导出功能：PDF 通告单、分镜头故事板联系单、ALE/CSV 条日志导出及多日拍摄进度偏差分析。
+- 自定义相机传感器与变形宽银幕反挤压：添加自定义传感器闸门及 1.33x / 1.8x / 2.0x 变形宽银幕辅助框。
 
-Operates 100% offline with zero mandatory sign-up wall. Your data stays securely on your device.
+100% 离线运行，无强制注册墙。您的所有数据均安全保存在您的设备本地。

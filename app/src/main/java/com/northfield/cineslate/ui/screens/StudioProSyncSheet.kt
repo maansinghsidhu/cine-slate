@@ -42,10 +42,12 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import com.northfield.cineslate.BuildConfig
+import com.northfield.cineslate.R
 import com.northfield.cineslate.data.billing.EntitlementState
 import com.northfield.cineslate.data.cloud.CloudAuthState
 import com.northfield.cineslate.data.local.ProductionEntity
@@ -99,9 +101,7 @@ fun StudioProSyncSheet(
                 .semantics { testTagsAsResourceId = true },
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            StudioSheetHeader(isPro = entitlement.isPro)
-
-            ProEntitlementSection(
+            StudioTierHeaderSection(
                 entitlement = entitlement,
                 proPreviewEnabled = entitlement.isPreviewMode,
                 onLaunchPurchase = onLaunchPurchase,
@@ -111,7 +111,7 @@ fun StudioProSyncSheet(
 
             HorizontalDivider()
 
-            CloudSyncSection(
+            StudioCloudSyncSection(
                 cloudAuthState = cloudAuthState,
                 lastSyncLabel = userPrefs.lastSyncLabel,
                 onSignInGoogle = onSignInGoogle,
@@ -121,7 +121,7 @@ fun StudioProSyncSheet(
 
             HorizontalDivider()
 
-            ProductionBackupSection(
+            StudioBackupsSection(
                 productions = productions,
                 activeProductionId = activeProductionId,
                 showImportBox = showImportBox,
@@ -129,8 +129,8 @@ fun StudioProSyncSheet(
                 onSelectProduction = onSelectProduction,
                 onExportBackupJson = onExportBackupJson,
                 onToggleImportBox = { showImportBox = !showImportBox },
-                onImportTextChange = { importJsonText = it },
-                onCommitImport = {
+                onImportJsonChange = { importJsonText = it },
+                onRestoreBackup = {
                     onImportBackupJson(importJsonText)
                     showImportBox = false
                     importJsonText = ""
@@ -139,19 +139,14 @@ fun StudioProSyncSheet(
 
             HorizontalDivider()
 
-            HardwarePrefsSection(
+            StudioHardwareSection(
                 userPrefs = userPrefs,
                 onThemeChange = onThemeChange,
                 onDynamicColorChange = onDynamicColorChange,
                 onHapticClapChange = onHapticClapChange,
-                onTorchToggle = { wantEnable ->
-                    if (wantEnable) {
-                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                    } else {
-                        onTorchSyncChange(false)
-                    }
-                },
-                onOpenPrivacy = {
+                onRequestTorchEnable = { cameraPermissionLauncher.launch(Manifest.permission.CAMERA) },
+                onDisableTorch = { onTorchSyncChange(false) },
+                onOpenPrivacyPolicy = {
                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PRIVACY_POLICY_URL))
                     runCatching { context.startActivity(intent) }
                 },
@@ -161,15 +156,21 @@ fun StudioProSyncSheet(
 }
 
 @Composable
-private fun StudioSheetHeader(isPro: Boolean) {
+private fun StudioTierHeaderSection(
+    entitlement: EntitlementState,
+    proPreviewEnabled: Boolean,
+    onLaunchPurchase: (String) -> Unit,
+    onRestorePurchases: () -> Unit,
+    onToggleProPreview: (Boolean) -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("CineSlate Studio & Pro", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.studio_title), style = MaterialTheme.typography.headlineSmall)
         Surface(
-            color = if (isPro) {
+            color = if (entitlement.isPro) {
                 MaterialTheme.colorScheme.secondaryContainer
             } else {
                 MaterialTheme.colorScheme.surfaceContainerHigh
@@ -177,9 +178,9 @@ private fun StudioSheetHeader(isPro: Boolean) {
             shape = MaterialTheme.shapes.small,
         ) {
             Text(
-                text = if (isPro) "PRO ACTIVE" else "FREE TIER",
+                text = stringResource(if (entitlement.isPro) R.string.tier_pro else R.string.tier_free),
                 style = MaterialTheme.typography.labelLarge,
-                color = if (isPro) {
+                color = if (entitlement.isPro) {
                     MaterialTheme.colorScheme.onSecondaryContainer
                 } else {
                     MaterialTheme.colorScheme.onSurface
@@ -188,22 +189,13 @@ private fun StudioSheetHeader(isPro: Boolean) {
             )
         }
     }
-}
 
-@Composable
-private fun ProEntitlementSection(
-    entitlement: EntitlementState,
-    proPreviewEnabled: Boolean,
-    onLaunchPurchase: (String) -> Unit,
-    onRestorePurchases: () -> Unit,
-    onToggleProPreview: (Boolean) -> Unit,
-) {
     if (entitlement.isPendingPurchase) {
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
         ) {
             Text(
-                text = "Payment pending confirmation from Google Play. Pro tools unlock automatically once settled.",
+                text = stringResource(R.string.billing_pending_notice),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(12.dp),
             )
@@ -217,50 +209,11 @@ private fun ProEntitlementSection(
     )
 
     entitlement.offers.forEach { offer ->
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = if (offer.isBestValue) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainer
-                },
-            ),
-            border = BorderStroke(
-                width = if (offer.isBestValue) 2.dp else 1.dp,
-                color = if (offer.isBestValue) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.outlineVariant
-                },
-            ),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = if (offer.isBestValue) "${offer.title} · BEST VALUE" else offer.title,
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        text = "${offer.formattedPrice} ${offer.cadenceLabel}",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
-                }
-                Button(
-                    onClick = { onLaunchPurchase(offer.productId) },
-                    enabled = !entitlement.isPlayPurchased,
-                ) {
-                    Text(if (entitlement.isPlayPurchased) "Owned" else "Upgrade")
-                }
-            }
-        }
+        StudioOfferCard(
+            offer = offer,
+            isPlayPurchased = entitlement.isPlayPurchased,
+            onLaunchPurchase = onLaunchPurchase,
+        )
     }
 
     Row(
@@ -269,10 +222,10 @@ private fun ProEntitlementSection(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         OutlinedButton(onClick = onRestorePurchases) {
-            Text("Restore Purchases")
+            Text(stringResource(R.string.action_restore_purchases))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Test Pro Preview", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.label_test_pro_preview), style = MaterialTheme.typography.labelMedium)
             Spacer(Modifier.width(8.dp))
             Switch(
                 checked = proPreviewEnabled,
@@ -283,9 +236,65 @@ private fun ProEntitlementSection(
     }
 }
 
+@Composable
+private fun StudioOfferCard(
+    offer: com.northfield.cineslate.data.billing.ProOfferDisplay,
+    isPlayPurchased: Boolean,
+    onLaunchPurchase: (String) -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = if (offer.isBestValue) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainer
+            },
+        ),
+        border = BorderStroke(
+            width = if (offer.isBestValue) 2.dp else 1.dp,
+            color = if (offer.isBestValue) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            },
+        ),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = if (offer.isBestValue) "${offer.title} · BEST VALUE" else offer.title,
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = "${offer.formattedPrice} ${offer.cadenceLabel}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            }
+            Button(
+                onClick = { onLaunchPurchase(offer.productId) },
+                enabled = !isPlayPurchased,
+            ) {
+                Text(
+                    stringResource(
+                        if (isPlayPurchased) R.string.action_owned else R.string.action_upgrade,
+                    ),
+                )
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CloudSyncSection(
+private fun StudioCloudSyncSection(
     cloudAuthState: CloudAuthState,
     lastSyncLabel: String,
     onSignInGoogle: () -> Unit,
@@ -294,13 +303,12 @@ private fun CloudSyncSection(
 ) {
     Text("Optional Cloud Sync (${cloudAuthState.databaseId})", style = MaterialTheme.typography.titleMedium)
     Text(
-        text = when {
-            !cloudAuthState.isFirebaseProvisioned ->
-                "Offline local-only build (Firebase config absent in preview CI)."
-            cloudAuthState.isSignedIn ->
-                "Signed in: ${cloudAuthState.email ?: cloudAuthState.uid} · Tenant ${cloudAuthState.tenantId}"
-            else ->
-                "Core tools work 100% offline. Sign in optionally to sync Pro shoots across devices."
+        text = if (!cloudAuthState.isFirebaseProvisioned) {
+            stringResource(R.string.cloud_offline_notice)
+        } else if (cloudAuthState.isSignedIn) {
+            "Signed in: ${cloudAuthState.email ?: cloudAuthState.uid} · Tenant ${cloudAuthState.tenantId}"
+        } else {
+            stringResource(R.string.cloud_optional_notice)
         },
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -310,10 +318,10 @@ private fun CloudSyncSection(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (cloudAuthState.isSignedIn) {
-            Button(onClick = onSyncNow) { Text("Sync Shoot Now") }
-            OutlinedButton(onClick = onSignOutCloud) { Text("Sign Out") }
+            Button(onClick = onSyncNow) { Text(stringResource(R.string.action_sync_now)) }
+            OutlinedButton(onClick = onSignOutCloud) { Text(stringResource(R.string.action_sign_out)) }
         } else {
-            OutlinedButton(onClick = onSignInGoogle) { Text("Sign in with Google") }
+            OutlinedButton(onClick = onSignInGoogle) { Text(stringResource(R.string.action_sign_in_google)) }
         }
     }
     Text(
@@ -325,7 +333,7 @@ private fun CloudSyncSection(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ProductionBackupSection(
+private fun StudioBackupsSection(
     productions: List<ProductionEntity>,
     activeProductionId: Long,
     showImportBox: Boolean,
@@ -333,10 +341,10 @@ private fun ProductionBackupSection(
     onSelectProduction: (Long) -> Unit,
     onExportBackupJson: () -> Unit,
     onToggleImportBox: () -> Unit,
-    onImportTextChange: (String) -> Unit,
-    onCommitImport: () -> Unit,
+    onImportJsonChange: (String) -> Unit,
+    onRestoreBackup: () -> Unit,
 ) {
-    Text("Productions & Local Backups", style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.section_productions_backups), style = MaterialTheme.typography.titleMedium)
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -353,35 +361,38 @@ private fun ProductionBackupSection(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        OutlinedButton(onClick = onExportBackupJson) { Text("Export JSON Backup") }
-        OutlinedButton(onClick = onToggleImportBox) { Text("Import JSON") }
+        OutlinedButton(onClick = onExportBackupJson) { Text(stringResource(R.string.action_export_json)) }
+        OutlinedButton(onClick = onToggleImportBox) {
+            Text(stringResource(R.string.action_import_json))
+        }
     }
     if (showImportBox) {
         OutlinedTextField(
             value = importJsonText,
-            onValueChange = onImportTextChange,
-            label = { Text("Paste Shoot Backup JSON") },
+            onValueChange = onImportJsonChange,
+            label = { Text(stringResource(R.string.field_import_json)) },
             minLines = 3,
             maxLines = 6,
             modifier = Modifier.fillMaxWidth(),
         )
-        Button(onClick = onCommitImport) {
-            Text("Restore Shoot")
+        Button(onClick = onRestoreBackup) {
+            Text(stringResource(R.string.action_restore_shoot))
         }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun HardwarePrefsSection(
+private fun StudioHardwareSection(
     userPrefs: UserPrefsSnapshot,
     onThemeChange: (ThemePreference) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
     onHapticClapChange: (Boolean) -> Unit,
-    onTorchToggle: (Boolean) -> Unit,
-    onOpenPrivacy: () -> Unit,
+    onRequestTorchEnable: () -> Unit,
+    onDisableTorch: () -> Unit,
+    onOpenPrivacyPolicy: () -> Unit,
 ) {
-    Text("Monitor & Set Hardware", style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.section_monitor_hardware), style = MaterialTheme.typography.titleMedium)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ThemePreference.entries.forEach { pref ->
             FilterChip(
@@ -392,22 +403,24 @@ private fun HardwarePrefsSection(
         }
     }
     SettingSwitchRow(
-        label = "Material You Dynamic Color",
+        label = stringResource(R.string.pref_dynamic_color),
         checked = userPrefs.useDynamicColor,
         onCheckedChange = onDynamicColorChange,
     )
     SettingSwitchRow(
-        label = "Haptic Clapper Snap",
+        label = stringResource(R.string.pref_haptic_clap),
         checked = userPrefs.hapticClapEnabled,
         onCheckedChange = onHapticClapChange,
     )
     SettingSwitchRow(
-        label = "Camera LED Torch Sync Pulse",
+        label = stringResource(R.string.pref_torch_sync),
         checked = userPrefs.torchSyncEnabled,
-        onCheckedChange = onTorchToggle,
+        onCheckedChange = { wantEnable ->
+            if (wantEnable) onRequestTorchEnable() else onDisableTorch()
+        },
     )
-    TextButton(onClick = onOpenPrivacy) {
-        Text("Privacy Policy & Offline Guarantee")
+    TextButton(onClick = onOpenPrivacyPolicy) {
+        Text(stringResource(R.string.privacy_policy_label))
     }
 }
 

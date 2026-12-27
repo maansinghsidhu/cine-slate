@@ -1,16 +1,16 @@
-CineSlate is the ultimate offline-first cinematography production suite built for indie film crews, directors, 1st ACs, DPs, and solo creators.
+CineSlate ist die ultimative 100% Offline-Filmproduktionssuite für Indie-Filmcrews, Regisseure, 1. Kameraassistenten, DoPs und Solo-Creator.
 
-KEY FEATURES:
-- Split-Pane Field Clipboard: Organize scenes, shot sizes, focal lengths, camera movements, and estimated setup durations. Reorder shots, track completion, and export clean CSV shot lists.
-- Digital Clapperboard & SMPTE Slate: Hinged animated sticks with haptic snap, 1-frame optical sync flash, torch pulse, Roll/Scene/Take counters, MOS/Sync toggles, and live 23.976/24/25/29.97/30/60 fps SMPTE timecode.
-- Optical Lens FoV & Depth-of-Field HUD: Interactive Canvas framing comparator across Full-Frame, Super 35, ARRI Alexa 35, RED V-Raptor VV, MFT, and APS-C sensors with hyperfocal and near/far DoF calculation.
-- Offline Script Teleprompter & PiP Mode: WPM-calibrated smooth scroller with horizontal/vertical beam-splitter mirror flip, adjustable font size, lead-in countdown, and Android PiP floating HUD mode.
-- Quick Settings Tile & Glance Widget: Launch the Digital Clapperboard instantly from Quick Settings or check active slate status from your home screen.
+HAUPTMERKMALE:
+- Geteilte Feld-Zwischenablage: Organisieren Sie Szenen, Einstellungsgrößen, Brennweiten, Kamerabewegungen und geschätzte Setup-Zeiten. Ordnen Sie Einstellungen neu an, verfolgen Sie den Fortschritt und exportieren Sie saubere CSV-Listen.
+- Digitale Klappe & SMPTE-Slate: Animierte Klapparme mit haptischem Snap, 1-Frame-Optik-Sync-Blitz, Taschenlampen-Puls, Rolle/Szene/Take-Zählern, MOS/Sync-Umschaltern und Live-SMPTE-Timecode mit 23.976/24/25/29.97/30/60 fps.
+- Objektiv-FoV & Schärfentiefe-HUD: Interaktiver Leinwand-Framing-Vergleich für Vollformat, Super 35, ARRI Alexa 35, RED V-Raptor VV, MFT- und APS-C-Sensoren mit Hyperfokal- und Nah/Fern-Berechnung.
+- Offline-Skript-Teleprompter & PiP-Modus: WPM-kalibrierter, flüssiger Scroller mit horizontaler/vertikaler Spiegelung, einstellbarer Schriftgröße, Start-Countdown und schwebendem Android-PiP-Modus.
+- Schnelleinstellungs-Kachel & Glance-Widget: Starten Sie die digitale Klappe sofort aus den Schnelleinstellungen oder prüfen Sie den Status vom Startbildschirm aus.
 
-CINE-SLATE PRO (Optional Upgrade):
-- Gemini 2.5 Flash Script-to-Shotlist Breakdown: Parse Fountain or plain-text screenplay scenes into structured shot lists with lens, movement, and setup time estimates (with deterministic offline fallback when disconnected).
-- Multi-Shoot Cloud Sync: Optional Google Sign-In (Credential Manager + Firebase Identity Platform Tenant) and Cloud Firestore sync across productions, shots, slate takes, scripts, and custom camera presets.
-- Client/DP Exports: PDF Call-Sheet & Storyboard Contact-Sheet plus ALE/CSV take-log export and multi-day schedule variance analytics.
-- Custom Camera Sensors & Anamorphic Desqueeze: Add custom sensor gates and 1.33x / 1.8x / 2.0x anamorphic desqueeze guides.
+CINE-SLATE PRO (Optionales Upgrade):
+- Gemini 2.5 Flash Skript-zu-Shot-Liste-Aufteilung: Analysieren Sie Fountain- oder Klartext-Drehbuchszenen in strukturierte Shot-Listen mit Objektiv-, Bewegungs- und Setup-Zeitschätzungen (mit deterministischem Offline-Fallback).
+- Multi-Dreh Cloud-Sync: Optionaler Google-Login (Credential Manager + Firebase Identity Platform) und Cloud-Firestore-Synchronisierung über Produktionen, Einstellungen, Klappe-Takes, Skripte und benutzerdefinierte Kameravoreinstellungen.
+- Kunden- & DoP-Exporte: PDF-Dispo, Storyboard-Kontaktbogen, ALE/CSV-Take-Log-Export und Terminvarianz-Analysen.
+- Benutzerdefinierte Kamerasensoren & anamorphotische Entzerrung: Fügen Sie benutzerdefinierte Sensorfenster und 1.33x / 1.8x / 2.0x anamorphotische Entzerrungshilfen hinzu.
 
-Operates 100% offline with zero mandatory sign-up wall. Your data stays securely on your device.
+Funktioniert zu 100 % offline ohne obligatorischen Registrierungszwang. Ihre Daten bleiben sicher auf Ihrem Gerät.

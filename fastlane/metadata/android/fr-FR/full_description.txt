@@ -1,16 +1,16 @@
-CineSlate is the ultimate offline-first cinematography production suite built for indie film crews, directors, 1st ACs, DPs, and solo creators.
+CineSlate est la suite de production cinématographique 100 % hors ligne ultime, conçue pour les équipes indépendantes, réalisateurs, premiers assistants, chefs opérateurs et créateurs solo.
 
-KEY FEATURES:
-- Split-Pane Field Clipboard: Organize scenes, shot sizes, focal lengths, camera movements, and estimated setup durations. Reorder shots, track completion, and export clean CSV shot lists.
-- Digital Clapperboard & SMPTE Slate: Hinged animated sticks with haptic snap, 1-frame optical sync flash, torch pulse, Roll/Scene/Take counters, MOS/Sync toggles, and live 23.976/24/25/29.97/30/60 fps SMPTE timecode.
-- Optical Lens FoV & Depth-of-Field HUD: Interactive Canvas framing comparator across Full-Frame, Super 35, ARRI Alexa 35, RED V-Raptor VV, MFT, and APS-C sensors with hyperfocal and near/far DoF calculation.
-- Offline Script Teleprompter & PiP Mode: WPM-calibrated smooth scroller with horizontal/vertical beam-splitter mirror flip, adjustable font size, lead-in countdown, and Android PiP floating HUD mode.
-- Quick Settings Tile & Glance Widget: Launch the Digital Clapperboard instantly from Quick Settings or check active slate status from your home screen.
+FONCTIONNALITÉS CLÉS :
+- Presse-papiers de terrain divisé : Organisez les scènes, tailles de plans, focales, mouvements de caméra et durées estimées. Réorganisez les plans, suivez la progression et exportez des listes CSV propres.
+- Clap numérique et SMPTE : Bras articulés animés avec retour haptique, flash de synchro optique 1 image, impulsion de torche, compteurs Bobine/Scène/Prise, bascules MOS/Sync et timecode SMPTE en direct à 23.976/24/25/29.97/30/60 ips.
+- FoV d'objectifs et HUD de profondeur de champ : Comparateur de cadrage interactif sur canevas pour capteurs Full-Frame, Super 35, ARRI Alexa 35, RED V-Raptor VV, MFT et APS-C avec calcul hyperfocale et DoF proche/lointain.
+- Prompteur de script hors ligne et mode PiP : Défilement fluide calibré par WPM avec inversion miroir horizontal/vertical, taille de police réglable, compte à rebours et mode flottant PiP Android.
+- Tuile de paramètres rapides et widget Glance : Lancez le clap numérique instantanément depuis les paramètres rapides ou vérifiez le statut depuis l'écran d'accueil.
 
-CINE-SLATE PRO (Optional Upgrade):
-- Gemini 2.5 Flash Script-to-Shotlist Breakdown: Parse Fountain or plain-text screenplay scenes into structured shot lists with lens, movement, and setup time estimates (with deterministic offline fallback when disconnected).
-- Multi-Shoot Cloud Sync: Optional Google Sign-In (Credential Manager + Firebase Identity Platform Tenant) and Cloud Firestore sync across productions, shots, slate takes, scripts, and custom camera presets.
-- Client/DP Exports: PDF Call-Sheet & Storyboard Contact-Sheet plus ALE/CSV take-log export and multi-day schedule variance analytics.
-- Custom Camera Sensors & Anamorphic Desqueeze: Add custom sensor gates and 1.33x / 1.8x / 2.0x anamorphic desqueeze guides.
+CINE-SLATE PRO (Mise à niveau optionnelle) :
+- Découpage de script en plans par Gemini 2.5 Flash : Analysez des scènes de script Fountain ou texte brut en listes de plans structurées avec estimations d'objectifs, de mouvements et de temps de setup (avec repli déterministe hors ligne).
+- Synchronisation cloud multi-tournage : Connexion Google facultative (Credential Manager + Firebase Identity Platform) et synchronisation Cloud Firestore entre tournages, plans, prises, scripts et préréglages de caméras personnalisés.
+- Exports clients et chef op : Feuille de service PDF, feuille de contact storyboard, export de journal de prises ALE/CSV et analyse d'écart de planning.
+- Capteurs de caméra personnalisés et désanamorphose : Ajoutez des fenêtres de capteurs personnalisées et des guides de désanamorphose 1.33x / 1.8x / 2.0x.
 
-Operates 100% offline with zero mandatory sign-up wall. Your data stays securely on your device.
+Fonctionne 100 % hors ligne sans mur d'inscription obligatoire. Vos données restent en toute sécurité sur votre appareil.

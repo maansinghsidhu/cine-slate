@@ -53,11 +53,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.northfield.cineslate.R
 import com.northfield.cineslate.data.local.ProductionEntity
 import com.northfield.cineslate.data.local.ShotEntity
 import com.northfield.cineslate.domain.ScheduleVarianceSummary
@@ -130,29 +135,96 @@ fun ShotsClipboardPane(
 
     val toDelete = pendingDeleteShot
     if (toDelete != null) {
-        AlertDialog(
-            onDismissRequest = { pendingDeleteShot = null },
-            title = { Text("Delete Shot ${toDelete.sceneCode}?") },
-            text = {
-                Text("Remove \"${toDelete.title}\" (${toDelete.shotSize} ${toDelete.lensMm}mm) from the active shoot?")
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        onDeleteShot(toDelete.id)
-                        pendingDeleteShot = null
-                    },
-                ) {
-                    Text("Delete")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingDeleteShot = null }) {
-                    Text("Cancel")
-                }
+        DeleteShotConfirmDialog(
+            shot = toDelete,
+            onDismiss = { pendingDeleteShot = null },
+            onConfirm = {
+                onDeleteShot(toDelete.id)
+                pendingDeleteShot = null
             },
         )
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EmptyShotsCard(
+    onAddShotClick: () -> Unit,
+    onOpenBreakdownClick: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Movie,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(36.dp),
+            )
+            Text(
+                text = stringResource(R.string.shots_empty_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(R.string.shots_empty_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(onClick = onAddShotClick) {
+                    Text(stringResource(R.string.shots_add_first))
+                }
+                OutlinedButton(onClick = onOpenBreakdownClick) {
+                    Text(stringResource(R.string.shots_parse_script))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeleteShotConfirmDialog(
+    shot: ShotEntity,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.dialog_delete_shot_title, shot.sceneCode)) },
+        text = {
+            Text(
+                stringResource(
+                    R.string.dialog_delete_shot_body,
+                    shot.title,
+                    shot.shotSize,
+                    shot.lensMm,
+                ),
+            )
+        },
+        confirmButton = {
+            Button(onClick = onConfirm) {
+                Text(stringResource(R.string.action_delete))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -186,33 +258,11 @@ private fun ClipboardSummaryCard(
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = production?.title ?: "Loading Production...",
-                        style = MaterialTheme.typography.titleLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = "${production?.cameraBody ?: "Cinema"} · Dir: ${production?.director?.ifBlank { "—" } ?: "—"}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                TextButton(
-                    onClick = onNewProductionClick,
-                    modifier = Modifier.testTag("new_shoot_button"),
-                ) {
-                    Text(if (isPro) "+ Shoot" else "New Shoot")
-                }
-            }
+            ClipboardSummaryHeader(
+                production = production,
+                isPro = isPro,
+                onNewProductionClick = onNewProductionClick,
+            )
 
             LinearProgressIndicator(
                 progress = { progress },
@@ -239,7 +289,7 @@ private fun ClipboardSummaryCard(
                 )
             }
 
-            SummaryActionsRow(
+            ClipboardSummaryActionsRow(
                 isPro = isPro,
                 onAddShotClick = onAddShotClick,
                 onOpenBreakdownClick = onOpenBreakdownClick,
@@ -250,51 +300,44 @@ private fun ClipboardSummaryCard(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun EmptyShotsCard(
-    onAddShotClick: () -> Unit,
-    onOpenBreakdownClick: () -> Unit,
+private fun ClipboardSummaryHeader(
+    production: ProductionEntity?,
+    isPro: Boolean,
+    onNewProductionClick: () -> Unit,
 ) {
-    Card(
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Movie,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(36.dp),
-            )
-            Text(text = "No Setups Logged Yet", style = MaterialTheme.typography.titleMedium)
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Add your first camera setup manually or parse a Fountain script scene into structured shots.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = production?.title ?: stringResource(R.string.shots_loading),
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(onClick = onAddShotClick) { Text("Add First Shot") }
-                OutlinedButton(onClick = onOpenBreakdownClick) { Text("Parse Script") }
-            }
+            Text(
+                text = "${production?.cameraBody ?: "Cinema"} · Dir: ${production?.director?.ifBlank { "—" } ?: "—"}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        TextButton(
+            onClick = onNewProductionClick,
+            modifier = Modifier.testTag("new_shoot_button"),
+        ) {
+            Text(stringResource(if (isPro) R.string.shots_new_shoot_pro else R.string.shots_new_shoot))
         }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SummaryActionsRow(
+private fun ClipboardSummaryActionsRow(
     isPro: Boolean,
     onAddShotClick: () -> Unit,
     onOpenBreakdownClick: () -> Unit,
@@ -311,7 +354,7 @@ private fun SummaryActionsRow(
         ) {
             Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
-            Text("Add Shot")
+            Text(stringResource(R.string.action_add_shot))
         }
         FilledTonalButton(
             onClick = onOpenBreakdownClick,
@@ -319,7 +362,11 @@ private fun SummaryActionsRow(
         ) {
             Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
-            Text(if (isPro) "Gemini Breakdown" else "Script Breakdown")
+            Text(
+                stringResource(
+                    if (isPro) R.string.action_gemini_breakdown else R.string.action_parse_script,
+                ),
+            )
         }
         OutlinedButton(
             onClick = onExportCsvClick,
@@ -327,7 +374,7 @@ private fun SummaryActionsRow(
         ) {
             Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
-            Text("CSV")
+            Text(stringResource(R.string.action_export_csv))
         }
         OutlinedButton(
             onClick = onExportPdfClick,
@@ -335,12 +382,15 @@ private fun SummaryActionsRow(
         ) {
             Icon(Icons.Outlined.Description, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
-            Text(if (isPro) "PDF Call Sheet" else "PDF (Pro)")
+            Text(
+                stringResource(
+                    if (isPro) R.string.action_export_pdf_pro else R.string.action_export_pdf_locked,
+                ),
+            )
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ShotClipboardCard(
     shot: ShotEntity,
@@ -377,9 +427,8 @@ private fun ShotClipboardCard(
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            ShotCardHeaderRow(shot = shot, onToggleComplete = onToggleComplete)
-
-            ShotCardFooterRow(
+            ShotClipboardCardHeader(shot = shot, onToggleComplete = onToggleComplete)
+            ShotClipboardCardFooter(
                 shot = shot,
                 canMoveUp = canMoveUp,
                 canMoveDown = canMoveDown,
@@ -392,7 +441,7 @@ private fun ShotClipboardCard(
 }
 
 @Composable
-private fun ShotCardHeaderRow(
+private fun ShotClipboardCardHeader(
     shot: ShotEntity,
     onToggleComplete: () -> Unit,
 ) {
@@ -456,7 +505,7 @@ private fun ShotCardHeaderRow(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ShotCardFooterRow(
+private fun ShotClipboardCardFooter(
     shot: ShotEntity,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
@@ -505,7 +554,7 @@ private fun ShotCardFooterRow(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AddShotDialog(
     onDismiss: () -> Unit,
@@ -529,9 +578,10 @@ fun AddShotDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add Camera Setup") },
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
+        title = { Text(stringResource(R.string.dialog_add_shot_title)) },
         text = {
-            AddShotFormBody(
+            AddShotDialogFields(
                 sceneCode = sceneCode,
                 lensText = lensText,
                 minutesText = minutesText,
@@ -563,17 +613,18 @@ fun AddShotDialog(
                 },
                 modifier = Modifier.testTag("dialog_shot_save"),
             ) {
-                Text("Add Shot")
+                Text(stringResource(R.string.action_add_shot))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class, ExperimentalComposeUiApi::class)
 @Composable
-private fun AddShotFormBody(
+private fun AddShotDialogFields(
     sceneCode: String,
     lensText: String,
     minutesText: String,
@@ -590,14 +641,16 @@ private fun AddShotFormBody(
     onNoteChange: (String) -> Unit,
 ) {
     Column(
-        modifier = Modifier.verticalScroll(rememberScrollState()),
+        modifier = Modifier
+            .verticalScroll(rememberScrollState())
+            .semantics { testTagsAsResourceId = true },
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = sceneCode,
                 onValueChange = onSceneChange,
-                label = { Text("Scene") },
+                label = { Text(stringResource(R.string.field_scene)) },
                 singleLine = true,
                 modifier = Modifier
                     .weight(0.4f)
@@ -606,7 +659,7 @@ private fun AddShotFormBody(
             OutlinedTextField(
                 value = lensText,
                 onValueChange = onLensChange,
-                label = { Text("Lens (mm)") },
+                label = { Text(stringResource(R.string.field_lens_mm)) },
                 singleLine = true,
                 modifier = Modifier
                     .weight(0.3f)
@@ -615,7 +668,7 @@ private fun AddShotFormBody(
             OutlinedTextField(
                 value = minutesText,
                 onValueChange = onMinutesChange,
-                label = { Text("Est Min") },
+                label = { Text(stringResource(R.string.field_est_min)) },
                 singleLine = true,
                 modifier = Modifier.weight(0.3f),
             )
@@ -623,54 +676,35 @@ private fun AddShotFormBody(
         OutlinedTextField(
             value = title,
             onValueChange = onTitleChange,
-            label = { Text("Shot Description") },
+            label = { Text(stringResource(R.string.field_shot_description)) },
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("dialog_shot_title"),
         )
-        ShotChipsSelector(
-            label = "Shot Size",
-            options = listOf("EWS", "WS", "MS", "MCU", "CU", "ECU", "OTS"),
-            selected = shotSize,
-            onSelect = onShotSizeChange,
-        )
-        ShotChipsSelector(
-            label = "Movement",
-            options = listOf("STATIC", "DOLLY", "STEADICAM", "HANDHELD", "PAN", "TILT"),
-            selected = movement,
-            onSelect = onMovementChange,
-        )
+        Text(stringResource(R.string.label_shot_size), style = MaterialTheme.typography.labelMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("EWS", "WS", "MS", "MCU", "CU", "ECU", "OTS").forEach { size ->
+                FilterChip(selected = shotSize == size, onClick = { onShotSizeChange(size) }, label = { Text(size) })
+            }
+        }
+        Text(stringResource(R.string.label_movement), style = MaterialTheme.typography.labelMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("STATIC", "DOLLY", "STEADICAM", "HANDHELD", "PAN", "TILT").forEach { mv ->
+                FilterChip(selected = movement == mv, onClick = { onMovementChange(mv) }, label = { Text(mv) })
+            }
+        }
         OutlinedTextField(
             value = note,
             onValueChange = onNoteChange,
-            label = { Text("Framing & Lighting Note") },
+            label = { Text(stringResource(R.string.field_framing_note)) },
             maxLines = 3,
             modifier = Modifier.fillMaxWidth(),
         )
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ShotChipsSelector(
-    label: String,
-    options: List<String>,
-    selected: String,
-    onSelect: (String) -> Unit,
-) {
-    Text(label, style = MaterialTheme.typography.labelMedium)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        options.forEach { opt ->
-            FilterChip(
-                selected = selected == opt,
-                onClick = { onSelect(opt) },
-                label = { Text(opt) },
-            )
-        }
-    }
-}
-
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun NewProductionDialog(
     onDismiss: () -> Unit,
@@ -683,34 +717,35 @@ fun NewProductionDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New Production Shoot") },
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
+        title = { Text(stringResource(R.string.dialog_new_prod_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Production Title") },
+                    label = { Text(stringResource(R.string.field_prod_title)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = director,
                     onValueChange = { director = it },
-                    label = { Text("Director") },
+                    label = { Text(stringResource(R.string.field_director)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = dp,
                     onValueChange = { dp = it },
-                    label = { Text("Director of Photography") },
+                    label = { Text(stringResource(R.string.field_dp)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = camera,
                     onValueChange = { camera = it },
-                    label = { Text("Camera Body") },
+                    label = { Text(stringResource(R.string.field_camera_body)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -718,16 +753,16 @@ fun NewProductionDialog(
         },
         confirmButton = {
             Button(onClick = { onCreate(title.ifBlank { "Indie Shoot" }, director, dp, camera) }) {
-                Text("Create Shoot")
+                Text(stringResource(R.string.action_create_shoot))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun ScriptBreakdownModalSheet(
     state: BreakdownSheetState,
@@ -743,27 +778,23 @@ fun ScriptBreakdownModalSheet(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 24.dp)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .semantics { testTagsAsResourceId = true },
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = if (isPro) "Gemini 2.5 Flash Script Breakdown" else "Fountain Script Breakdown",
+                text = stringResource(if (isPro) R.string.breakdown_title_pro else R.string.breakdown_title_free),
                 style = MaterialTheme.typography.titleLarge,
             )
             Text(
-                text = if (isPro) {
-                    "Uses Firebase AI Logic (gemini-2.5-flash) online or deterministic Fountain parser offline."
-                } else {
-                    "Offline Fountain parser extracts scene headings, character coverage, and camera cues. " +
-                        "Upgrade to Pro for Gemini 2.5 Flash semantic lens breakdown."
-                },
+                text = stringResource(if (isPro) R.string.breakdown_desc_pro else R.string.breakdown_desc_free),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
                 value = state.scriptInput,
                 onValueChange = onScriptChange,
-                label = { Text("Paste Fountain / Screenplay Excerpt") },
+                label = { Text(stringResource(R.string.field_breakdown_input)) },
                 minLines = 5,
                 maxLines = 9,
                 modifier = Modifier
@@ -779,14 +810,18 @@ fun ScriptBreakdownModalSheet(
                     enabled = !state.isRunning,
                     modifier = Modifier.testTag("breakdown_analyze_button"),
                 ) {
-                    Text(if (state.isRunning) "Analyzing..." else "Analyze Scene")
+                    Text(
+                        stringResource(
+                            if (state.isRunning) R.string.action_analyzing else R.string.action_analyze_scene,
+                        ),
+                    )
                 }
                 if (state.suggestions.isNotEmpty()) {
                     FilledTonalButton(
                         onClick = onCommitClick,
                         modifier = Modifier.testTag("breakdown_commit_button"),
                     ) {
-                        Text("Append ${state.suggestions.size} Shots")
+                        Text(stringResource(R.string.action_append_shots, state.suggestions.size))
                     }
                 }
             }
@@ -805,7 +840,9 @@ fun ScriptBreakdownModalSheet(
 }
 
 @Composable
-private fun BreakdownSuggestionCard(item: com.northfield.cineslate.domain.BreakdownShotSuggestion) {
+private fun BreakdownSuggestionCard(
+    item: com.northfield.cineslate.domain.BreakdownShotSuggestion,
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),

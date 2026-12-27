@@ -29,9 +29,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
+import com.northfield.cineslate.R
 import com.northfield.cineslate.domain.AnamorphicSqueeze
 import com.northfield.cineslate.domain.AspectFrameGuide
 import com.northfield.cineslate.domain.CameraSensorPreset
@@ -42,7 +47,7 @@ import com.northfield.cineslate.ui.state.OpticsUiState
 import com.northfield.cineslate.ui.theme.monoMetricStyle
 import java.util.Locale
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalComposeUiApi::class)
 @Composable
 fun OpticsHudPane(
     opticsState: OpticsUiState,
@@ -84,21 +89,27 @@ fun OpticsHudPane(
         }
 
         item(key = "telemetry_grid") {
-            OpticsTelemetryCard(opticsState = opticsState, fov = fov, dof = dof)
+            OpticsTelemetryCard(
+                fov = fov,
+                dof = dof,
+                subjectDistanceMeters = opticsState.subjectDistanceMeters,
+            )
         }
 
         item(key = "sensor_chips") {
-            SensorChipStrip(
+            OpticsSensorSelector(
                 sensors = sensors,
                 activeSensor = activeSensor,
                 isPro = isPro,
-                onSelectSensor = { id -> onUpdateOptics(id, null, null, null, null, null, null) },
-                onShowCustomDialog = { showCustomSensorDialog = true },
+                onSelectSensor = { presetId ->
+                    onUpdateOptics(presetId, null, null, null, null, null, null)
+                },
+                onOpenCustomDialog = { showCustomSensorDialog = true },
             )
         }
 
         item(key = "lens_controls") {
-            LensControlsCard(
+            OpticsLensControlsCard(
                 opticsState = opticsState,
                 isPro = isPro,
                 onUpdateOptics = onUpdateOptics,
@@ -119,10 +130,18 @@ fun OpticsHudPane(
 
 @Composable
 private fun OpticsTelemetryCard(
-    opticsState: OpticsUiState,
     fov: FovCalculation,
     dof: DofCalculation,
+    subjectDistanceMeters: Double,
 ) {
+    val focusSummary = if (dof.isInfinityFar) {
+        val nearStr = String.format(Locale.US, "%.2fm", dof.nearLimitMeters)
+        "Near Focus: $nearStr · Far Focus: Infinity"
+    } else {
+        val nearStr = String.format(Locale.US, "%.2fm", dof.nearLimitMeters)
+        val farStr = String.format(Locale.US, "%.2fm", dof.farLimitMeters)
+        "Near: $nearStr · Far: $farStr (${dof.inFrontPct}% / ${dof.behindPct}%)"
+    }
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -163,7 +182,7 @@ private fun OpticsTelemetryCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 TelemetryStat(
-                    label = "FRAME @ ${String.format(Locale.US, "%.1fm", opticsState.subjectDistanceMeters)}",
+                    label = "FRAME @ ${String.format(Locale.US, "%.1fm", subjectDistanceMeters)}",
                     value = String.format(Locale.US, "%.2f × %.2fm", fov.sceneWidthMeters, fov.sceneHeightMeters),
                     modifier = Modifier.weight(1f),
                 )
@@ -178,15 +197,8 @@ private fun OpticsTelemetryCard(
                     modifier = Modifier.weight(1f),
                 )
             }
-            val dofLine = if (dof.isInfinityFar) {
-                "Near Focus: ${String.format(Locale.US, "%.2fm", dof.nearLimitMeters)} · Far Focus: Infinity"
-            } else {
-                val near = String.format(Locale.US, "%.2fm", dof.nearLimitMeters)
-                val far = String.format(Locale.US, "%.2fm", dof.farLimitMeters)
-                "Near: $near · Far: $far (${dof.inFrontPct}% / ${dof.behindPct}%)"
-            }
             Text(
-                text = dofLine,
+                text = focusSummary,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.secondary,
             )
@@ -195,21 +207,25 @@ private fun OpticsTelemetryCard(
 }
 
 @Composable
-private fun SensorChipStrip(
+private fun OpticsSensorSelector(
     sensors: List<CameraSensorPreset>,
     activeSensor: CameraSensorPreset,
     isPro: Boolean,
     onSelectSensor: (String) -> Unit,
-    onShowCustomDialog: () -> Unit,
+    onOpenCustomDialog: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text("Camera Sensor Gate", style = MaterialTheme.typography.titleSmall)
-            OutlinedButton(onClick = onShowCustomDialog) {
-                Text(if (isPro) "+ Custom Sensor" else "+ Custom (Pro)")
+            Text(stringResource(R.string.optics_sensor_gate), style = MaterialTheme.typography.titleSmall)
+            OutlinedButton(onClick = onOpenCustomDialog) {
+                Text(
+                    stringResource(
+                        if (isPro) R.string.optics_custom_sensor_pro else R.string.optics_custom_sensor_locked,
+                    ),
+                )
             }
         }
         Row(
@@ -232,7 +248,7 @@ private fun SensorChipStrip(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LensControlsCard(
+private fun OpticsLensControlsCard(
     opticsState: OpticsUiState,
     isPro: Boolean,
     onUpdateOptics: (
@@ -245,6 +261,8 @@ private fun LensControlsCard(
         squeeze: AnamorphicSqueeze?,
     ) -> Unit,
 ) {
+    val tStopStr = String.format(Locale.US, "%.1f", opticsState.apertureTStop)
+    val distStr = String.format(Locale.US, "%.1fm", opticsState.subjectDistanceMeters)
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
@@ -256,10 +274,7 @@ private fun LensControlsCard(
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = "Prime Focal Length: ${opticsState.focalLengthMm.toInt()} mm",
-                style = MaterialTheme.typography.labelLarge,
-            )
+            Text("Prime Focal Length: ${opticsState.focalLengthMm.toInt()} mm", style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(18, 24, 35, 50, 85, 135).forEach { mm ->
                     FilterChip(
@@ -276,19 +291,16 @@ private fun LensControlsCard(
                 valueRange = 12f..200f,
                 modifier = Modifier.testTag("optics_focal_slider"),
             )
-            Text(
-                text = "Compare Lens B: ${opticsState.comparisonFocalMm.toInt()} mm",
-                style = MaterialTheme.typography.labelLarge,
-            )
+
+            Text("Compare Lens B: ${opticsState.comparisonFocalMm.toInt()} mm", style = MaterialTheme.typography.labelLarge)
             Slider(
                 value = opticsState.comparisonFocalMm.toFloat(),
                 onValueChange = { onUpdateOptics(null, null, it.toDouble(), null, null, null, null) },
                 valueRange = 14f..200f,
             )
-            val tStop = String.format(Locale.US, "%.1f", opticsState.apertureTStop)
-            val dist = String.format(Locale.US, "%.1fm", opticsState.subjectDistanceMeters)
+
             Text(
-                text = "Aperture: T$tStop   ·   Subject Dist: $dist",
+                text = "Aperture: T$tStopStr   ·   Subject Dist: $distStr",
                 style = MaterialTheme.typography.labelLarge,
             )
             Slider(
@@ -301,42 +313,44 @@ private fun LensControlsCard(
                 onValueChange = { onUpdateOptics(null, null, null, null, it.toDouble(), null, null) },
                 valueRange = 0.5f..25f,
             )
-            LensAspectAndSqueezeSection(opticsState = opticsState, isPro = isPro, onUpdateOptics = onUpdateOptics)
+
+            OpticsFormatChips(
+                aspectGuide = opticsState.aspectGuide,
+                squeeze = opticsState.squeeze,
+                isPro = isPro,
+                onSelectGuide = { onUpdateOptics(null, null, null, null, null, it, null) },
+                onSelectSqueeze = { onUpdateOptics(null, null, null, null, null, null, it) },
+            )
         }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LensAspectAndSqueezeSection(
-    opticsState: OpticsUiState,
+private fun OpticsFormatChips(
+    aspectGuide: AspectFrameGuide,
+    squeeze: AnamorphicSqueeze,
     isPro: Boolean,
-    onUpdateOptics: (
-        sensorId: String?,
-        focalLengthMm: Double?,
-        comparisonFocalMm: Double?,
-        apertureTStop: Double?,
-        subjectDistanceMeters: Double?,
-        aspectGuide: AspectFrameGuide?,
-        squeeze: AnamorphicSqueeze?,
-    ) -> Unit,
+    onSelectGuide: (AspectFrameGuide) -> Unit,
+    onSelectSqueeze: (AnamorphicSqueeze) -> Unit,
 ) {
-    Text("Aspect Frame Guide", style = MaterialTheme.typography.labelMedium)
+    Text(stringResource(R.string.optics_aspect_guide), style = MaterialTheme.typography.labelMedium)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         AspectFrameGuide.entries.forEach { guide ->
             FilterChip(
-                selected = opticsState.aspectGuide == guide,
-                onClick = { onUpdateOptics(null, null, null, null, null, guide, null) },
+                selected = aspectGuide == guide,
+                onClick = { onSelectGuide(guide) },
                 label = { Text(guide.label) },
             )
         }
     }
-    Text("Anamorphic Desqueeze", style = MaterialTheme.typography.labelMedium)
+
+    Text(stringResource(R.string.optics_anamorphic), style = MaterialTheme.typography.labelMedium)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         AnamorphicSqueeze.entries.forEach { sq ->
             FilterChip(
-                selected = opticsState.squeeze == sq,
-                onClick = { onUpdateOptics(null, null, null, null, null, null, sq) },
+                selected = squeeze == sq,
+                onClick = { onSelectSqueeze(sq) },
                 label = {
                     Text(if (sq != AnamorphicSqueeze.SPHERICAL_1X && !isPro) "${sq.label} (Pro)" else sq.label)
                 },
@@ -345,6 +359,7 @@ private fun LensAspectAndSqueezeSection(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun CustomSensorDialog(
     onDismiss: () -> Unit,
@@ -356,31 +371,32 @@ private fun CustomSensorDialog(
     var cocText by remember { mutableStateOf("0.022") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add Custom Sensor Gate") },
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
+        title = { Text(stringResource(R.string.dialog_custom_sensor_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Camera / Gate Name") },
+                    label = { Text(stringResource(R.string.field_sensor_name)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = wText,
                     onValueChange = { wText = it },
-                    label = { Text("Width (mm)") },
+                    label = { Text(stringResource(R.string.field_sensor_width)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = hText,
                     onValueChange = { hText = it },
-                    label = { Text("Height (mm)") },
+                    label = { Text(stringResource(R.string.field_sensor_height)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = cocText,
                     onValueChange = { cocText = it },
-                    label = { Text("Circle of Confusion (mm)") },
+                    label = { Text(stringResource(R.string.field_sensor_coc)) },
                     singleLine = true,
                 )
             }
@@ -396,11 +412,13 @@ private fun CustomSensorDialog(
                     )
                 },
             ) {
-                Text("Save Sensor")
+                Text(stringResource(R.string.action_save_sensor))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
     )
 }

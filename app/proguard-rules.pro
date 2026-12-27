@@ -34,6 +34,7 @@
 
 # Jetpack Glance AppWidget
 -keep class com.northfield.cineslate.widget.** { *; }
+-keep class androidx.glance.** { *; }
 
 # Credential Manager & Google ID
 -keep class androidx.credentials.** { *; }

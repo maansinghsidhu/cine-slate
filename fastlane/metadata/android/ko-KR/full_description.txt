@@ -1,16 +1,16 @@
-CineSlate is the ultimate offline-first cinematography production suite built for indie film crews, directors, 1st ACs, DPs, and solo creators.
+CineSlate는 독립 영화 크루, 감독, 퍼스트 AC, 촬영감독(DP), 1인 크리에이터를 위해 제작된 100% 오프라인 최고의 영상 제작 스위트입니다.
 
-KEY FEATURES:
-- Split-Pane Field Clipboard: Organize scenes, shot sizes, focal lengths, camera movements, and estimated setup durations. Reorder shots, track completion, and export clean CSV shot lists.
-- Digital Clapperboard & SMPTE Slate: Hinged animated sticks with haptic snap, 1-frame optical sync flash, torch pulse, Roll/Scene/Take counters, MOS/Sync toggles, and live 23.976/24/25/29.97/30/60 fps SMPTE timecode.
-- Optical Lens FoV & Depth-of-Field HUD: Interactive Canvas framing comparator across Full-Frame, Super 35, ARRI Alexa 35, RED V-Raptor VV, MFT, and APS-C sensors with hyperfocal and near/far DoF calculation.
-- Offline Script Teleprompter & PiP Mode: WPM-calibrated smooth scroller with horizontal/vertical beam-splitter mirror flip, adjustable font size, lead-in countdown, and Android PiP floating HUD mode.
-- Quick Settings Tile & Glance Widget: Launch the Digital Clapperboard instantly from Quick Settings or check active slate status from your home screen.
+주요 기능:
+- 분할 필드 클립보드: 신(Scene), 샷 사이즈, 초점 거리, 카메라 무브먼트, 예상 셋업 시간을 정리하세요. 샷 재정렬, 진행 상황 추적 및 깔끔한 CSV 샷 리스트 내보내기.
+- 디지털 슬레이트 & SMPTE 클라퍼: 햅틱 스냅 애니메이션 스틱, 1프레임 광학 동기화 플래시, 토치 펄스, 롤/신/테이크 카운터, MOS/Sync 토글 및 23.976/24/25/29.97/30/60 fps 라이브 SMPTE 타임코드.
+- 렌즈 FoV & 심도 HUD: 풀프레임, 슈퍼 35, ARRI Alexa 35, RED V-Raptor VV, MFT, APS-C 센서 지원 및 과초점 거리와 근/원거리 DoF 계산 기능이 포함된 인터랙티브 캔버스 프레이밍 비교기.
+- 오프라인 시나리오 프롬프터 & PiP 모드: WPM 보정 스무스 스크롤러, 수평/수직 미러 반전, 글꼴 크기 조절, 카운트다운 및 Android PiP 플로팅 모드.
+- 빠른 설정 타일 & Glance 위젯: 빠른 설정에서 디지털 슬레이트를 즉시 실행하거나 홈 화면에서 활성 슬레이트 상태를 확인하세요.
 
-CINE-SLATE PRO (Optional Upgrade):
-- Gemini 2.5 Flash Script-to-Shotlist Breakdown: Parse Fountain or plain-text screenplay scenes into structured shot lists with lens, movement, and setup time estimates (with deterministic offline fallback when disconnected).
-- Multi-Shoot Cloud Sync: Optional Google Sign-In (Credential Manager + Firebase Identity Platform Tenant) and Cloud Firestore sync across productions, shots, slate takes, scripts, and custom camera presets.
-- Client/DP Exports: PDF Call-Sheet & Storyboard Contact-Sheet plus ALE/CSV take-log export and multi-day schedule variance analytics.
-- Custom Camera Sensors & Anamorphic Desqueeze: Add custom sensor gates and 1.33x / 1.8x / 2.0x anamorphic desqueeze guides.
+CINE-SLATE PRO (선택적 업그레이드):
+- Gemini 2.5 Flash 시나리오 브레이크다운: Fountain 또는 일반 텍스트 시나리오 신을 렌즈, 무브먼트, 셋업 시간 추정치가 포함된 구조화된 샷 리스트로 분석 (연결 끊김 시 결정론적 오프라인 폴백).
+- 멀티 촬영 클라우드 동기화: 선택적 Google 로그인 (Credential Manager + Firebase Identity Platform) 및 프로덕션, 샷, 슬레이트 테이크, 시나리오, 커스텀 카메라 프리셋 간의 Cloud Firestore 동기화.
+- 클라이언트/DP 내보내기: PDF 콜시트, 스토리보드 콘택트 시트, ALE/CSV 테이크 로그 내보내기 및 멀티데이 스케줄 편차 분석.
+- 커스텀 카메라 센서 & 아나모픽 디스퀴즈: 커스텀 센서 게이트 및 1.33x / 1.8x / 2.0x 아나모픽 디스퀴즈 가이드 추가.
 
-Operates 100% offline with zero mandatory sign-up wall. Your data stays securely on your device.
+필수 가입 벽 없이 100% 오프라인으로 작동합니다. 데이터는 기기 내에 안전하게 유지됩니다.

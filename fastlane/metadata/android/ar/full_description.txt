@@ -1,16 +1,16 @@
-CineSlate is the ultimate offline-first cinematography production suite built for indie film crews, directors, 1st ACs, DPs, and solo creators.
+CineSlate هو التطبيق الإنمائي السينمائي النهائي الذي يعمل بدون إنترنت بنسبة 100%، والمصمم خصيصًا لطواقم الأفلام المستقلة والمخرجين والمساعدين الأولين ومديري التصوير والمصممين المنفردين.
 
-KEY FEATURES:
-- Split-Pane Field Clipboard: Organize scenes, shot sizes, focal lengths, camera movements, and estimated setup durations. Reorder shots, track completion, and export clean CSV shot lists.
-- Digital Clapperboard & SMPTE Slate: Hinged animated sticks with haptic snap, 1-frame optical sync flash, torch pulse, Roll/Scene/Take counters, MOS/Sync toggles, and live 23.976/24/25/29.97/30/60 fps SMPTE timecode.
-- Optical Lens FoV & Depth-of-Field HUD: Interactive Canvas framing comparator across Full-Frame, Super 35, ARRI Alexa 35, RED V-Raptor VV, MFT, and APS-C sensors with hyperfocal and near/far DoF calculation.
-- Offline Script Teleprompter & PiP Mode: WPM-calibrated smooth scroller with horizontal/vertical beam-splitter mirror flip, adjustable font size, lead-in countdown, and Android PiP floating HUD mode.
-- Quick Settings Tile & Glance Widget: Launch the Digital Clapperboard instantly from Quick Settings or check active slate status from your home screen.
+الميزات الرئيسية:
+- حافظة الحقل المقسمة: تنظيم المشاهد وأحجام اللقطات والأطوال البؤرية وحركات الكاميرا والمدد الزمنية المقدرة للإعداد. إعادة ترتيب اللقطات، تتبع التقدم، وتصدير قوائم لقطات CSV منظمة.
+- لوحة الكلاكيت الرقمية وSMPTE: أعمدة مفصلية متحركة مع رد فعل لمسي، فلاش مزامنة بصري بإطار واحد، نبضة مصباح، عدادات اللفة/المشهد/التخذ، تبديلات MOS/Sync، وشفرة وقت SMPTE الحية بمعدل 23.976/24/25/29.97/30/60 إطارًا في الثانية.
+- زاوية العدسة وعرض عمق المجال HUD: مقارن إطار تفعيلي عبر مستشعرات Full-Frame وSuper 35 وARRI Alexa 35 وRED V-Raptor VV وMFT وAPS-C مع حساب المسافة البؤرية الفائقة وعمق المجال القريب/البعيد.
+- ملقن النص بدون إنترنت وضع PiP: شاشة تمرير سلسة بمعايرة WPM مع انعكاس مرآة أفقي/عمودي، حجم خط قابل للتعديل، العد التنازلي، ووضع PiP العائم لنظام Android.
+- بلاطة الإعدادات السريعة وودجت Glance: تشغيل الكلاكيت الرقمي فورًا من الإعدادات السريعة أو التحقق من حالة الكلاكيت النشط من الشاشة الرئيسية.
 
-CINE-SLATE PRO (Optional Upgrade):
-- Gemini 2.5 Flash Script-to-Shotlist Breakdown: Parse Fountain or plain-text screenplay scenes into structured shot lists with lens, movement, and setup time estimates (with deterministic offline fallback when disconnected).
-- Multi-Shoot Cloud Sync: Optional Google Sign-In (Credential Manager + Firebase Identity Platform Tenant) and Cloud Firestore sync across productions, shots, slate takes, scripts, and custom camera presets.
-- Client/DP Exports: PDF Call-Sheet & Storyboard Contact-Sheet plus ALE/CSV take-log export and multi-day schedule variance analytics.
-- Custom Camera Sensors & Anamorphic Desqueeze: Add custom sensor gates and 1.33x / 1.8x / 2.0x anamorphic desqueeze guides.
+CINE-SLATE PRO (ترقية اختيارية):
+- تحليل السيناريو إلى لقطات بواسطة Gemini 2.5 Flash: تحليل مشاهد سيناريو Fountain أو النص العادي إلى قوائم لقطات مهيكلة مع تقديرات العدسة والحركة ووقت الإعداد (مع بديل محلي عند انقطاع الاتصال).
+- مزامنة السحابة لتصويرات متعددة: تسجيل دخول اختياري بـ Google (Credential Manager + Firebase Identity Platform) ومزامنة Cloud Firestore عبر الإنتاج واللقطات وتخذات الكلاكيت والسيناريوهات وإعدادات الكاميرا المخصصة.
+- تصديرات العملاء ومديري التصوير: ورقة اتصال PDF، ورقة جهات اتصال لوحة القصة، تصدير سجل تخذات ALE/CSV، وتحليلات تباين جدول الإنتاج المتعدد الأيام.
+- مستشعرات كاميرا مخصصة وإلغاء الضغط الأنامورفي: إضافة بوابات مستشعر مخصصة وأدلة إلغاء الضغط الأنامورفي 1.33x / 1.8x / 2.0x.
 
-Operates 100% offline with zero mandatory sign-up wall. Your data stays securely on your device.
+يعمل بدون إنترنت بنسبة 100% بدون جدار تسجيل اجباري. تبقى بياناتك آمنة على جهازك.

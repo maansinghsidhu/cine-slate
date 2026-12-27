@@ -27,12 +27,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.northfield.cineslate.R
 import com.northfield.cineslate.ui.theme.CinePalette
 import com.northfield.cineslate.ui.theme.monoMetricStyle
 
@@ -75,7 +77,7 @@ fun HingedClapperboardCanvas(
             .border(width = 2.dp, color = borderCol, shape = RoundedCornerShape(14.dp))
             .clickable(
                 role = Role.Button,
-                onClickLabel = "Clap Digital Slate",
+                onClickLabel = stringResource(R.string.slate_tap_to_clap),
                 onClick = onClapClick,
             )
             .semantics {
@@ -84,8 +86,8 @@ fun HingedClapperboardCanvas(
             .testTag("clapperboard_canvas"),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            ClapperChevronHeader(stickAngleDeg = stickAngleDeg)
-            SlateBodyPanel(
+            ClapperSticksCanvas(stickAngleDeg = stickAngleDeg)
+            ClapperBoardBody(
                 productionTitle = productionTitle,
                 director = director,
                 dp = dp,
@@ -105,7 +107,7 @@ fun HingedClapperboardCanvas(
 }
 
 @Composable
-private fun ClapperChevronHeader(stickAngleDeg: Float) {
+private fun ClapperSticksCanvas(stickAngleDeg: Float) {
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
@@ -151,7 +153,7 @@ private fun ClapperChevronHeader(stickAngleDeg: Float) {
 }
 
 @Composable
-private fun SlateBodyPanel(
+private fun ClapperBoardBody(
     productionTitle: String,
     director: String,
     dp: String,
@@ -210,7 +212,7 @@ private fun SlateBodyPanel(
             )
         }
 
-        SlateRollSceneTakeRow(
+        ClapperReadoutRow(
             roll = roll,
             scene = scene,
             takeNumber = takeNumber,
@@ -218,37 +220,20 @@ private fun SlateBodyPanel(
             isFlashing = isFlashing,
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "DIR ${director.ifBlank { "—" }} · DP ${dp.ifBlank { "—" }}",
-                style = MaterialTheme.typography.bodySmall,
-                color = if (isFlashing) Color(0xFF374151) else Color(0xFF9CA3AF),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = "$cameraTag · ${if (isMos) "MOS" else "SYNC"}",
-                style = MaterialTheme.typography.labelMedium,
-                color = slateInk,
-            )
-        }
-
-        Text(
-            text = "TAP SLATE TO CLAP & SYNC",
-            style = MaterialTheme.typography.labelSmall,
-            color = if (isFlashing) Color(0xFF111318) else Color(0xFF9CA3AF),
+        ClapperFooterRow(
+            director = director,
+            dp = dp,
+            cameraTag = cameraTag,
+            isMos = isMos,
+            isFlashing = isFlashing,
+            slateInk = slateInk,
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
     }
 }
 
 @Composable
-private fun SlateRollSceneTakeRow(
+private fun ClapperReadoutRow(
     roll: String,
     scene: String,
     takeNumber: Int,
@@ -260,27 +245,65 @@ private fun SlateRollSceneTakeRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         SlateCell(
-            label = "ROLL",
+            label = stringResource(R.string.slate_label_roll),
             value = roll,
             ink = slateInk,
             isFlashing = isFlashing,
             modifier = Modifier.weight(1f),
         )
         SlateCell(
-            label = "SCENE",
+            label = stringResource(R.string.slate_label_scene),
             value = scene,
             ink = slateInk,
             isFlashing = isFlashing,
             modifier = Modifier.weight(1f),
         )
         SlateCell(
-            label = "TAKE",
+            label = stringResource(R.string.slate_label_take),
             value = takeNumber.toString().padStart(2, '0'),
             ink = if (isFlashing) Color(0xFF111318) else CinePalette.DarkRecRed,
             isFlashing = isFlashing,
+            valueTestTag = "slate_take_value",
             modifier = Modifier.weight(1f),
         )
     }
+}
+
+@Composable
+private fun ClapperFooterRow(
+    director: String,
+    dp: String,
+    cameraTag: String,
+    isMos: Boolean,
+    isFlashing: Boolean,
+    slateInk: Color,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "DIR ${director.ifBlank { "—" }} · DP ${dp.ifBlank { "—" }}",
+            style = MaterialTheme.typography.bodySmall,
+            color = if (isFlashing) Color(0xFF374151) else Color(0xFF9CA3AF),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = "$cameraTag · ${if (isMos) "MOS" else "SYNC"}",
+            style = MaterialTheme.typography.labelMedium,
+            color = slateInk,
+        )
+    }
+    Text(
+        text = stringResource(R.string.slate_tap_to_clap),
+        style = MaterialTheme.typography.labelSmall,
+        color = if (isFlashing) Color(0xFF111318) else Color(0xFF9CA3AF),
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -290,6 +313,7 @@ private fun SlateCell(
     ink: Color,
     isFlashing: Boolean,
     modifier: Modifier = Modifier,
+    valueTestTag: String? = null,
 ) {
     Column(
         modifier = modifier
@@ -309,7 +333,7 @@ private fun SlateCell(
             color = ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = if (label == "TAKE") Modifier.testTag("slate_take_value") else Modifier,
+            modifier = if (valueTestTag != null) Modifier.testTag(valueTestTag) else Modifier,
         )
     }
 }
