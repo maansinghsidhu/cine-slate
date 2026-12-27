@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import com.northfield.cineslate.MainActivity
@@ -34,10 +35,10 @@ class CineSlateRobolectricUiTest {
             composeRule.onAllNodesWithText("Neon Harbor — Reel 01").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("tier_badge").assertTextContains("FREE")
+        composeRule.onNodeWithTag("add_shot_button").assertIsDisplayed()
         composeRule.onNodeWithTag("shots_list")
             .performScrollToNode(hasText("Wet Pier Establishing"))
         composeRule.onNodeWithText("Wet Pier Establishing").assertIsDisplayed()
-        composeRule.onNodeWithTag("add_shot_button").assertIsDisplayed()
     }
 
     @Test
@@ -71,8 +72,8 @@ class CineSlateRobolectricUiTest {
         composeRule.onNodeWithTag("clapperboard_canvas").assertIsDisplayed()
         composeRule.onNodeWithTag("slate_list").performScrollToNode(hasTestTag("slate_take_inc"))
         composeRule.onNodeWithTag("slate_take_inc").performClick()
-        composeRule.onNodeWithTag("slate_list").performScrollToNode(hasTestTag("slate_take_value"))
-        composeRule.onNodeWithTag("slate_take_value").assertTextContains("02")
+        composeRule.onNodeWithTag("slate_list").performScrollToIndex(0)
+        composeRule.onNodeWithTag("slate_take_value", useUnmergedTree = true).assertTextContains("02")
 
         // Navigate to Optics tab and switch lens chip to 50mm
         composeRule.onNodeWithTag("nav_optics").performClick()
