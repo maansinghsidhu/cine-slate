@@ -93,14 +93,13 @@ object EntitlementPolicy {
         hasVerifiedPurchase: Boolean,
         hasPendingPurchase: Boolean,
         previewEnabled: Boolean,
-    ): AppTier {
-        return when {
+    ): AppTier =
+        when {
             hasVerifiedPurchase -> AppTier.PRO
             hasPendingPurchase -> AppTier.FREE
             previewEnabled -> AppTier.PRO
             else -> AppTier.FREE
         }
-    }
 }
 
 interface EntitlementRepository {
@@ -115,7 +114,8 @@ interface EntitlementRepository {
 class PlayBillingEntitlementManager(
     context: Context,
     initialPreviewEnabled: Boolean = false,
-) : EntitlementRepository, PurchasesUpdatedListener {
+) : EntitlementRepository,
+    PurchasesUpdatedListener {
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 

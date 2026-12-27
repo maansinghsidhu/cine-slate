@@ -23,14 +23,13 @@ abstract class CineSlateDatabase : RoomDatabase() {
         @Volatile
         private var instance: CineSlateDatabase? = null
 
-        fun getInstance(context: Context): CineSlateDatabase {
-            return instance ?: synchronized(this) {
+        fun getInstance(context: Context): CineSlateDatabase =
+            instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
                     context.applicationContext,
                     CineSlateDatabase::class.java,
                     "cineslate_production.db",
                 ).build().also { instance = it }
             }
-        }
     }
 }

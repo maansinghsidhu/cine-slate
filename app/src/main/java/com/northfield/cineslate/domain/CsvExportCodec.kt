@@ -138,9 +138,8 @@ object ProductionBackupCodec {
         encodeDefaults = true
     }
 
-    fun encode(payload: ProductionBackupPayload): String {
-        return json.encodeToString(ProductionBackupPayload.serializer(), payload)
-    }
+    fun encode(payload: ProductionBackupPayload): String =
+        json.encodeToString(ProductionBackupPayload.serializer(), payload)
 
     fun decodeBounded(rawJson: String): Result<ProductionBackupPayload> {
         val byteLen = rawJson.toByteArray(Charsets.UTF_8).size

@@ -25,9 +25,7 @@ enum class ThemePreference(val label: String) {
     ;
 
     companion object {
-        fun fromRaw(raw: String?): ThemePreference {
-            return entries.firstOrNull { it.name == raw } ?: DARK
-        }
+        fun fromRaw(raw: String?): ThemePreference = entries.firstOrNull { it.name == raw } ?: DARK
     }
 }
 

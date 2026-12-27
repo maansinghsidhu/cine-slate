@@ -17,9 +17,8 @@ enum class SmpteFrameRate(
     ;
 
     companion object {
-        fun fromName(name: String): SmpteFrameRate {
-            return entries.firstOrNull { it.name == name } ?: FPS_23_976
-        }
+        fun fromName(name: String): SmpteFrameRate =
+            entries.firstOrNull { it.name == name } ?: FPS_23_976
     }
 }
 
@@ -43,9 +42,7 @@ object TimecodeEngine {
         elapsedMs: Long,
         fps: SmpteFrameRate,
         baseOffsetMs: Long = 0L,
-    ): String {
-        return partsFromMs(elapsedMs, fps, baseOffsetMs).format()
-    }
+    ): String = partsFromMs(elapsedMs, fps, baseOffsetMs).format()
 
     fun partsFromMs(
         elapsedMs: Long,

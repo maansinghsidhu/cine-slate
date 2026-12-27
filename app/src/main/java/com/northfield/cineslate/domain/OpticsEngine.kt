@@ -128,9 +128,10 @@ object OpticsEngine {
         ),
     )
 
-    fun findSensor(id: String, customSensors: List<CameraSensorPreset> = emptyList()): CameraSensorPreset {
-        return (builtInSensors + customSensors).firstOrNull { it.id == id } ?: builtInSensors[1]
-    }
+    fun findSensor(
+        id: String,
+        customSensors: List<CameraSensorPreset> = emptyList(),
+    ): CameraSensorPreset = (builtInSensors + customSensors).firstOrNull { it.id == id } ?: builtInSensors[1]
 
     fun calculateFov(
         sensor: CameraSensorPreset,
