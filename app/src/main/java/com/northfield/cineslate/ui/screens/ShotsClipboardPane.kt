@@ -898,25 +898,30 @@ fun ScriptBreakdownModalSheet(
                 )
             }
             state.suggestions.forEach { item ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                ) {
-                    Column(modifier = Modifier.padding(10.dp)) {
-                        Text(
-                            text = "${item.sceneCode} · ${item.shotSize} ${item.lensMm}mm · ${item.movement} (${item.estMinutes}m)",
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                        Text(text = item.title, style = MaterialTheme.typography.titleSmall)
-                        if (item.framingNote.isNotBlank()) {
-                            Text(
-                                text = item.framingNote,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
+                BreakdownSuggestionCard(item = item)
+            }
+        }
+    }
+}
+
+@Composable
+private fun BreakdownSuggestionCard(item: com.northfield.cineslate.domain.BreakdownShotSuggestion) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Column(modifier = Modifier.padding(10.dp)) {
+            Text(
+                text = "${item.sceneCode} · ${item.shotSize} ${item.lensMm}mm · ${item.movement} (${item.estMinutes}m)",
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Text(text = item.title, style = MaterialTheme.typography.titleSmall)
+            if (item.framingNote.isNotBlank()) {
+                Text(
+                    text = item.framingNote,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

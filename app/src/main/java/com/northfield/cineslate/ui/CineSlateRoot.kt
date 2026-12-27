@@ -112,55 +112,111 @@ fun CineSlateRoot(
         themePreference = userPrefs.themePreference,
         useDynamicColor = userPrefs.useDynamicColor,
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .semantics { testTagsAsResourceId = true },
-        ) {
-            if (isPipActive) {
-                TeleprompterPane(
-                    scriptDoc = activeScript,
-                    isPipActive = true,
-                    onEnterPipClick = onEnterPipRequested,
-                    onSaveScript = viewModel::saveScriptDocument,
-                )
-            } else {
-                CineSlateScaffoldShell(
-                    viewModel = viewModel,
-                    snackbarHostState = snackbarHostState,
-                    activeTab = activeTab,
-                    activeProduction = activeProduction,
-                    shots = shots,
-                    takes = takes,
-                    activeScript = activeScript,
-                    allSensors = allSensors,
-                    scheduleSummary = scheduleSummary,
-                    slateState = slateState,
-                    opticsState = opticsState,
-                    fovCalc = fovCalc,
-                    dofCalc = dofCalc,
-                    isPro = entitlement.isPro,
-                    hapticClapEnabled = userPrefs.hapticClapEnabled,
-                    onEnterPipRequested = onEnterPipRequested,
-                )
-            }
+        CineSlateRootSurface(
+            activity = activity,
+            viewModel = viewModel,
+            snackbarHostState = snackbarHostState,
+            userPrefs = userPrefs,
+            entitlement = entitlement,
+            productions = productions,
+            activeProduction = activeProduction,
+            shots = shots,
+            takes = takes,
+            activeScript = activeScript,
+            allSensors = allSensors,
+            scheduleSummary = scheduleSummary,
+            activeTab = activeTab,
+            slateState = slateState,
+            opticsState = opticsState,
+            fovCalc = fovCalc,
+            dofCalc = dofCalc,
+            breakdownState = breakdownState,
+            cloudAuthState = cloudAuthState,
+            showStudioSheet = showStudioSheet,
+            showNewProdDialog = showNewProdDialog,
+            showAddShotDialog = showAddShotDialog,
+            isPipActive = isPipActive,
+            onEnterPipRequested = onEnterPipRequested,
+        )
+    }
+}
 
-            CineSlateOverlays(
-                activity = activity,
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+private fun CineSlateRootSurface(
+    activity: Activity?,
+    viewModel: CineSlateViewModel,
+    snackbarHostState: SnackbarHostState,
+    userPrefs: com.northfield.cineslate.data.preferences.UserPrefsSnapshot,
+    entitlement: com.northfield.cineslate.data.billing.EntitlementState,
+    productions: List<com.northfield.cineslate.data.local.ProductionEntity>,
+    activeProduction: com.northfield.cineslate.data.local.ProductionEntity?,
+    shots: List<com.northfield.cineslate.data.local.ShotEntity>,
+    takes: List<com.northfield.cineslate.data.local.SlateTakeEntity>,
+    activeScript: com.northfield.cineslate.data.local.ScriptDocumentEntity?,
+    allSensors: List<com.northfield.cineslate.domain.CameraSensorPreset>,
+    scheduleSummary: com.northfield.cineslate.domain.ScheduleVarianceSummary,
+    activeTab: FieldClipboardTab,
+    slateState: com.northfield.cineslate.ui.state.SlateUiState,
+    opticsState: com.northfield.cineslate.ui.state.OpticsUiState,
+    fovCalc: com.northfield.cineslate.domain.FovCalculation,
+    dofCalc: com.northfield.cineslate.domain.DofCalculation,
+    breakdownState: com.northfield.cineslate.ui.state.BreakdownSheetState,
+    cloudAuthState: com.northfield.cineslate.data.cloud.CloudAuthState,
+    showStudioSheet: Boolean,
+    showNewProdDialog: Boolean,
+    showAddShotDialog: Boolean,
+    isPipActive: Boolean,
+    onEnterPipRequested: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .semantics { testTagsAsResourceId = true },
+    ) {
+        if (isPipActive) {
+            TeleprompterPane(
+                scriptDoc = activeScript,
+                isPipActive = true,
+                onEnterPipClick = onEnterPipRequested,
+                onSaveScript = viewModel::saveScriptDocument,
+            )
+        } else {
+            CineSlateScaffoldShell(
                 viewModel = viewModel,
-                entitlement = entitlement,
-                userPrefs = userPrefs,
-                cloudAuthState = cloudAuthState,
-                productions = productions,
+                snackbarHostState = snackbarHostState,
+                activeTab = activeTab,
                 activeProduction = activeProduction,
+                shots = shots,
+                takes = takes,
+                activeScript = activeScript,
+                allSensors = allSensors,
+                scheduleSummary = scheduleSummary,
                 slateState = slateState,
                 opticsState = opticsState,
-                breakdownState = breakdownState,
-                showAddShotDialog = showAddShotDialog,
-                showNewProdDialog = showNewProdDialog,
-                showStudioSheet = showStudioSheet,
+                fovCalc = fovCalc,
+                dofCalc = dofCalc,
+                isPro = entitlement.isPro,
+                hapticClapEnabled = userPrefs.hapticClapEnabled,
+                onEnterPipRequested = onEnterPipRequested,
             )
         }
+
+        CineSlateOverlays(
+            activity = activity,
+            viewModel = viewModel,
+            entitlement = entitlement,
+            userPrefs = userPrefs,
+            cloudAuthState = cloudAuthState,
+            productions = productions,
+            activeProduction = activeProduction,
+            slateState = slateState,
+            opticsState = opticsState,
+            breakdownState = breakdownState,
+            showAddShotDialog = showAddShotDialog,
+            showNewProdDialog = showNewProdDialog,
+            showStudioSheet = showStudioSheet,
+        )
     }
 }
 

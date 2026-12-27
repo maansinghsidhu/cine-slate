@@ -35,8 +35,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -74,45 +72,84 @@ fun TeleprompterPane(
     val scope = rememberCoroutineScope()
     val stageScrollState = rememberScrollState()
 
-    var title by remember(scriptDoc?.id) { mutableStateOf(scriptDoc?.title ?: "Scene Script") }
-    var bodyText by remember(scriptDoc?.id) {
-        mutableStateOf(
-            scriptDoc?.bodyText
-                ?: "INT. STUDIO STAGE - DAY\n\nTALENT\nTap Play to start the calibrated teleprompter scroll.",
-        )
-    }
-    var wpm by remember(scriptDoc?.id) { mutableIntStateOf(scriptDoc?.defaultWpm ?: 140) }
-    var fontSizeSp by remember(scriptDoc?.id) { mutableIntStateOf(scriptDoc?.fontSizeSp ?: 30) }
-    var mirrorH by remember(scriptDoc?.id) { mutableStateOf(scriptDoc?.mirrorHorizontal ?: false) }
-    var mirrorV by remember(scriptDoc?.id) { mutableStateOf(scriptDoc?.mirrorVertical ?: false) }
-    var isEditing by remember { mutableStateOf(false) }
-    var isPlaying by remember { mutableStateOf(false) }
-    var scrollFrac by remember { mutableFloatStateOf(0f) }
-
-    val words = TeleprompterEngine.countWords(bodyText)
-    val durationSec = TeleprompterEngine.estimateReadDurationSeconds(bodyText, wpm)
+    var state by remember(scriptDoc?.id) { mutableStateOf(TeleprompterLocalState.from(scriptDoc)) }
+    val words = TeleprompterEngine.countWords(state.bodyText)
+    val durationSec = TeleprompterEngine.estimateReadDurationSeconds(state.bodyText, state.wpm)
 
     TeleprompterAutoScrollEffect(
-        isPlaying = isPlaying,
-        wpm = wpm,
-        bodyText = bodyText,
+        isPlaying = state.isPlaying,
+        wpm = state.wpm,
+        bodyText = state.bodyText,
         stageScrollState = stageScrollState,
-        onProgress = { scrollFrac = it },
-        onFinished = { isPlaying = false },
+        onProgress = { state = state.copy(scrollFrac = it) },
+        onFinished = { state = state.copy(isPlaying = false) },
     )
 
     if (isPipActive) {
         TeleprompterPipView(
-            bodyText = bodyText,
-            fontSizeSp = fontSizeSp,
-            mirrorH = mirrorH,
-            mirrorV = mirrorV,
+            bodyText = state.bodyText,
+            fontSizeSp = state.fontSizeSp,
+            mirrorH = state.mirrorH,
+            mirrorV = state.mirrorV,
             scrollState = stageScrollState,
             modifier = modifier,
         )
         return
     }
 
+    TeleprompterMainBody(
+        state = state,
+        words = words,
+        durationSec = durationSec,
+        stageScrollState = stageScrollState,
+        scope = scope,
+        onStateChange = { state = it },
+        onEnterPipClick = onEnterPipClick,
+        onSaveScript = onSaveScript,
+        modifier = modifier,
+    )
+}
+
+private data class TeleprompterLocalState(
+    val title: String,
+    val bodyText: String,
+    val wpm: Int,
+    val fontSizeSp: Int,
+    val mirrorH: Boolean,
+    val mirrorV: Boolean,
+    val isEditing: Boolean = false,
+    val isPlaying: Boolean = false,
+    val scrollFrac: Float = 0f,
+) {
+    companion object {
+        fun from(doc: ScriptDocumentEntity?): TeleprompterLocalState =
+            TeleprompterLocalState(
+                title = doc?.title ?: "Scene Script",
+                bodyText = doc?.bodyText
+                    ?: "INT. STUDIO STAGE - DAY\n\nTALENT\nTap Play to start the calibrated teleprompter scroll.",
+                wpm = doc?.defaultWpm ?: 140,
+                fontSizeSp = doc?.fontSizeSp ?: 30,
+                mirrorH = doc?.mirrorHorizontal ?: false,
+                mirrorV = doc?.mirrorVertical ?: false,
+            )
+    }
+}
+
+@Composable
+private fun TeleprompterMainBody(
+    state: TeleprompterLocalState,
+    words: Int,
+    durationSec: Int,
+    stageScrollState: androidx.compose.foundation.ScrollState,
+    scope: kotlinx.coroutines.CoroutineScope,
+    onStateChange: (TeleprompterLocalState) -> Unit,
+    onEnterPipClick: () -> Unit,
+    onSaveScript: (String, String, Int, Int, Boolean, Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val saveCurrent = { s: TeleprompterLocalState ->
+        onSaveScript(s.title, s.bodyText, s.wpm, s.fontSizeSp, s.mirrorH, s.mirrorV)
+    }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -122,57 +159,54 @@ fun TeleprompterPane(
         TeleprompterControlsCard(
             words = words,
             durationSec = durationSec,
-            wpm = wpm,
-            fontSizeSp = fontSizeSp,
-            isEditing = isEditing,
-            isPlaying = isPlaying,
-            mirrorH = mirrorH,
-            mirrorV = mirrorV,
+            wpm = state.wpm,
+            fontSizeSp = state.fontSizeSp,
+            isEditing = state.isEditing,
+            isPlaying = state.isPlaying,
+            mirrorH = state.mirrorH,
+            mirrorV = state.mirrorV,
             onToggleEdit = {
-                if (isEditing) {
-                    onSaveScript(title, bodyText, wpm, fontSizeSp, mirrorH, mirrorV)
-                }
-                isEditing = !isEditing
+                if (state.isEditing) saveCurrent(state)
+                onStateChange(state.copy(isEditing = !state.isEditing))
             },
-            onTogglePlay = { isPlaying = !isPlaying },
+            onTogglePlay = { onStateChange(state.copy(isPlaying = !state.isPlaying)) },
             onCueTop = {
-                isPlaying = false
-                scope.launch {
-                    stageScrollState.scrollTo(0)
-                    scrollFrac = 0f
-                }
+                onStateChange(state.copy(isPlaying = false, scrollFrac = 0f))
+                scope.launch { stageScrollState.scrollTo(0) }
             },
             onToggleMirrorH = {
-                mirrorH = !mirrorH
-                onSaveScript(title, bodyText, wpm, fontSizeSp, mirrorH, mirrorV)
+                val next = state.copy(mirrorH = !state.mirrorH)
+                onStateChange(next)
+                saveCurrent(next)
             },
             onToggleMirrorV = {
-                mirrorV = !mirrorV
-                onSaveScript(title, bodyText, wpm, fontSizeSp, mirrorH, mirrorV)
+                val next = state.copy(mirrorV = !state.mirrorV)
+                onStateChange(next)
+                saveCurrent(next)
             },
             onEnterPip = {
-                isPlaying = true
+                onStateChange(state.copy(isPlaying = true))
                 onEnterPipClick()
             },
-            onWpmChange = { wpm = it },
-            onFontSizeChange = { fontSizeSp = it },
-            onSliderCommit = { onSaveScript(title, bodyText, wpm, fontSizeSp, mirrorH, mirrorV) },
+            onWpmChange = { onStateChange(state.copy(wpm = it)) },
+            onFontSizeChange = { onStateChange(state.copy(fontSizeSp = it)) },
+            onSliderCommit = { saveCurrent(state) },
         )
 
-        if (isEditing) {
+        if (state.isEditing) {
             TeleprompterEditor(
-                title = title,
-                bodyText = bodyText,
-                onTitleChange = { title = it },
-                onBodyChange = { bodyText = it },
+                title = state.title,
+                bodyText = state.bodyText,
+                onTitleChange = { onStateChange(state.copy(title = it)) },
+                onBodyChange = { onStateChange(state.copy(bodyText = it)) },
                 modifier = Modifier.weight(1f),
             )
         } else {
             TeleprompterStage(
-                bodyText = bodyText,
-                fontSizeSp = fontSizeSp,
-                mirrorH = mirrorH,
-                mirrorV = mirrorV,
+                bodyText = state.bodyText,
+                fontSizeSp = state.fontSizeSp,
+                mirrorH = state.mirrorH,
+                mirrorV = state.mirrorV,
                 scrollState = stageScrollState,
                 modifier = Modifier.weight(1f),
             )

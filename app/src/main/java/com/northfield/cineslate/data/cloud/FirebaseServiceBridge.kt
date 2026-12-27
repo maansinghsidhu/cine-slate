@@ -151,7 +151,10 @@ class FirebaseServiceBridge(private val context: Context) {
                     appendLine("You are an experienced 1st Assistant Director & Director of Photography.")
                     appendLine("Break down the following script scene for camera '$cameraBody' into a JSON array ONLY.")
                     appendLine(
-                        "Each item must match: {\"sceneCode\":\"1A\",\"title\":\"...\",\"shotSize\":\"WS|MS|MCU|CU|ECU|OTS\",\"lensMm\":35,\"movement\":\"STATIC|DOLLY|HANDHELD|STEADICAM|PAN|TILT\",\"estMinutes\":20,\"framingNote\":\"...\"}",
+                        "Each item must match: {\"sceneCode\":\"1A\",\"title\":\"...\"," +
+                            "\"shotSize\":\"WS|MS|MCU|CU|ECU|OTS\",\"lensMm\":35," +
+                            "\"movement\":\"STATIC|DOLLY|HANDHELD|STEADICAM|PAN|TILT\"," +
+                            "\"estMinutes\":20,\"framingNote\":\"...\"}",
                     )
                     appendLine("Output valid JSON array only, max 16 shots.")
                     appendLine("SCRIPT:")
