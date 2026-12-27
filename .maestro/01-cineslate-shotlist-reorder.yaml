@@ -35,9 +35,13 @@ appId: com.northfield.cineslate
     direction: UP
 - tapOn:
     id: "shot_toggle_2"
+- tapOn:
+    id: "shot_move_up_2"
+- scrollUntilVisible:
+    element:
+      id: "shots_progress_label"
+    direction: UP
 - extendedWaitUntil:
     visible: "2/5 SHOTS"
     timeout: 8000
-- tapOn:
-    id: "shot_move_up_2"
 - takeScreenshot: "01-shots-reordered"
