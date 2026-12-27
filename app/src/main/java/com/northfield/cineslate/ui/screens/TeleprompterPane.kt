@@ -73,7 +73,7 @@ fun TeleprompterPane(
     modifier: Modifier = Modifier,
 ) {
     val stageScrollState = rememberScrollState()
-    val state = rememberTeleprompterUiState(scriptDoc)
+    val state = remember(scriptDoc?.id) { TeleprompterUiState(scriptDoc) }
 
     TeleprompterScrollEffect(
         isPlaying = state.isPlaying,
@@ -120,11 +120,6 @@ private class TeleprompterUiState(
     var isEditing by mutableStateOf(false)
     var isPlaying by mutableStateOf(false)
     var scrollFrac by mutableFloatStateOf(0f)
-}
-
-@Composable
-private fun rememberTeleprompterUiState(scriptDoc: ScriptDocumentEntity?): TeleprompterUiState {
-    return remember(scriptDoc?.id) { TeleprompterUiState(scriptDoc) }
 }
 
 @Composable
