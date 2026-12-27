@@ -2,6 +2,7 @@ package com.northfield.cineslate.ui
 
 import android.app.Activity
 import android.content.Intent
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -113,7 +114,7 @@ fun CineSlateRoot(
 
             CineSlateOverlays(
                 viewModel = viewModel,
-                activity = LocalContext.current as? Activity,
+                activity = LocalActivity.current,
                 userPrefs = userPrefs,
             )
         }
