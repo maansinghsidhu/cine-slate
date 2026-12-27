@@ -72,42 +72,19 @@ fun CineSlateRoot(
     viewModel: CineSlateViewModel,
     onEnterPipRequested: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val activity = context as? Activity
-
     val userPrefs by viewModel.userPrefs.collectAsStateWithLifecycle()
-    val entitlement by viewModel.entitlement.collectAsStateWithLifecycle()
-    val productions by viewModel.productions.collectAsStateWithLifecycle()
-    val activeProduction by viewModel.activeProduction.collectAsStateWithLifecycle()
-    val shots by viewModel.shots.collectAsStateWithLifecycle()
-    val takes by viewModel.takes.collectAsStateWithLifecycle()
     val activeScript by viewModel.activeScript.collectAsStateWithLifecycle()
-    val allSensors by viewModel.allSensorPresets.collectAsStateWithLifecycle()
-    val scheduleSummary by viewModel.scheduleSummary.collectAsStateWithLifecycle()
-
-    val activeTab by viewModel.activeTab.collectAsStateWithLifecycle()
-    val slateState by viewModel.slateState.collectAsStateWithLifecycle()
-    val opticsState by viewModel.opticsState.collectAsStateWithLifecycle()
-    val breakdownState by viewModel.breakdownState.collectAsStateWithLifecycle()
-    val cloudAuthState by viewModel.cloudAuthState.collectAsStateWithLifecycle()
-    val showStudioSheet by viewModel.showStudioSheet.collectAsStateWithLifecycle()
-    val showNewProdDialog by viewModel.showNewProductionDialog.collectAsStateWithLifecycle()
-    val showAddShotDialog by viewModel.showAddShotDialog.collectAsStateWithLifecycle()
     val statusBanner by viewModel.statusBanner.collectAsStateWithLifecycle()
     val pendingShare by viewModel.pendingShare.collectAsStateWithLifecycle()
     val isPipActive by viewModel.isPipActive.collectAsStateWithLifecycle()
-
     val snackbarHostState = remember { SnackbarHostState() }
+
     CineSlateSideEffects(
         viewModel = viewModel,
         statusBanner = statusBanner,
         pendingShare = pendingShare,
         snackbarHostState = snackbarHostState,
     )
-
-    val (activeSensor, fovCalc, dofCalc) = remember(opticsState, allSensors) {
-        viewModel.computeCurrentOptics()
-    }
 
     CineSlateTheme(
         themePreference = userPrefs.themePreference,
@@ -126,53 +103,72 @@ fun CineSlateRoot(
                     onSaveScript = viewModel::saveScriptDocument,
                 )
             } else {
-                CineSlateMainScaffold(
-                    activeTab = activeTab,
-                    productionTitle = activeProduction?.title ?: stringResource(R.string.app_name),
-                    rollSceneTake = "${slateState.roll}/${slateState.scene}/T${slateState.takeNumber}",
-                    isPro = entitlement.isPro,
+                CineSlateWorkspace(
+                    viewModel = viewModel,
+                    hapticClapEnabled = userPrefs.hapticClapEnabled,
                     snackbarHostState = snackbarHostState,
-                    onOpenStudio = { viewModel.setShowStudioSheet(true) },
-                    onSelectTab = viewModel::selectTab,
-                ) { tab, contentModifier ->
-                    CineSlateTabContent(
-                        tab = tab,
-                        viewModel = viewModel,
-                        activeProduction = activeProduction,
-                        shots = shots,
-                        takes = takes,
-                        activeScript = activeScript,
-                        allSensors = allSensors,
-                        activeSensor = activeSensor,
-                        fovCalc = fovCalc,
-                        dofCalc = dofCalc,
-                        scheduleSummary = scheduleSummary,
-                        slateState = slateState,
-                        opticsState = opticsState,
-                        hapticClapEnabled = userPrefs.hapticClapEnabled,
-                        isPro = entitlement.isPro,
-                        onEnterPipRequested = onEnterPipRequested,
-                        modifier = contentModifier,
-                    )
-                }
+                    onEnterPipRequested = onEnterPipRequested,
+                )
             }
 
             CineSlateOverlays(
                 viewModel = viewModel,
-                activity = activity,
-                showAddShotDialog = showAddShotDialog,
-                showNewProdDialog = showNewProdDialog,
-                showStudioSheet = showStudioSheet,
-                breakdownState = breakdownState,
-                entitlement = entitlement,
+                activity = LocalContext.current as? Activity,
                 userPrefs = userPrefs,
-                cloudAuthState = cloudAuthState,
-                productions = productions,
-                activeProductionId = activeProduction?.id ?: 0L,
-                defaultFps = slateState.fps,
-                defaultSensorId = opticsState.selectedSensorId,
             )
         }
+    }
+}
+
+@Composable
+private fun CineSlateWorkspace(
+    viewModel: CineSlateViewModel,
+    hapticClapEnabled: Boolean,
+    snackbarHostState: SnackbarHostState,
+    onEnterPipRequested: () -> Unit,
+) {
+    val entitlement by viewModel.entitlement.collectAsStateWithLifecycle()
+    val activeProduction by viewModel.activeProduction.collectAsStateWithLifecycle()
+    val shots by viewModel.shots.collectAsStateWithLifecycle()
+    val takes by viewModel.takes.collectAsStateWithLifecycle()
+    val activeScript by viewModel.activeScript.collectAsStateWithLifecycle()
+    val allSensors by viewModel.allSensorPresets.collectAsStateWithLifecycle()
+    val scheduleSummary by viewModel.scheduleSummary.collectAsStateWithLifecycle()
+    val activeTab by viewModel.activeTab.collectAsStateWithLifecycle()
+    val slateState by viewModel.slateState.collectAsStateWithLifecycle()
+    val opticsState by viewModel.opticsState.collectAsStateWithLifecycle()
+    val (activeSensor, fovCalc, dofCalc) = remember(opticsState, allSensors) {
+        viewModel.computeCurrentOptics()
+    }
+
+    CineSlateMainScaffold(
+        activeTab = activeTab,
+        productionTitle = activeProduction?.title ?: stringResource(R.string.app_name),
+        rollSceneTake = "${slateState.roll}/${slateState.scene}/T${slateState.takeNumber}",
+        isPro = entitlement.isPro,
+        snackbarHostState = snackbarHostState,
+        onOpenStudio = { viewModel.setShowStudioSheet(true) },
+        onSelectTab = viewModel::selectTab,
+    ) { tab, contentModifier ->
+        CineSlateTabContent(
+            tab = tab,
+            viewModel = viewModel,
+            activeProduction = activeProduction,
+            shots = shots,
+            takes = takes,
+            activeScript = activeScript,
+            allSensors = allSensors,
+            activeSensor = activeSensor,
+            fovCalc = fovCalc,
+            dofCalc = dofCalc,
+            scheduleSummary = scheduleSummary,
+            slateState = slateState,
+            opticsState = opticsState,
+            hapticClapEnabled = hapticClapEnabled,
+            isPro = entitlement.isPro,
+            onEnterPipRequested = onEnterPipRequested,
+            modifier = contentModifier,
+        )
     }
 }
 
@@ -433,18 +429,19 @@ private fun CineSlateTabContent(
 private fun CineSlateOverlays(
     viewModel: CineSlateViewModel,
     activity: Activity?,
-    showAddShotDialog: Boolean,
-    showNewProdDialog: Boolean,
-    showStudioSheet: Boolean,
-    breakdownState: com.northfield.cineslate.ui.state.BreakdownSheetState,
-    entitlement: com.northfield.cineslate.data.billing.EntitlementState,
     userPrefs: com.northfield.cineslate.data.preferences.UserPrefsSnapshot,
-    cloudAuthState: com.northfield.cineslate.data.cloud.CloudAuthState,
-    productions: List<com.northfield.cineslate.data.local.ProductionEntity>,
-    activeProductionId: Long,
-    defaultFps: com.northfield.cineslate.domain.SmpteFrameRate,
-    defaultSensorId: String,
 ) {
+    val showAddShotDialog by viewModel.showAddShotDialog.collectAsStateWithLifecycle()
+    val showNewProdDialog by viewModel.showNewProductionDialog.collectAsStateWithLifecycle()
+    val showStudioSheet by viewModel.showStudioSheet.collectAsStateWithLifecycle()
+    val breakdownState by viewModel.breakdownState.collectAsStateWithLifecycle()
+    val entitlement by viewModel.entitlement.collectAsStateWithLifecycle()
+    val cloudAuthState by viewModel.cloudAuthState.collectAsStateWithLifecycle()
+    val productions by viewModel.productions.collectAsStateWithLifecycle()
+    val activeProduction by viewModel.activeProduction.collectAsStateWithLifecycle()
+    val slateState by viewModel.slateState.collectAsStateWithLifecycle()
+    val opticsState by viewModel.opticsState.collectAsStateWithLifecycle()
+
     if (showAddShotDialog) {
         AddShotDialog(
             onDismiss = { viewModel.setShowAddShotDialog(false) },
@@ -460,8 +457,8 @@ private fun CineSlateOverlays(
                     director = dir,
                     dp = dp,
                     cameraBody = cam,
-                    defaultFps = defaultFps,
-                    defaultSensorId = defaultSensorId,
+                    defaultFps = slateState.fps,
+                    defaultSensorId = opticsState.selectedSensorId,
                 )
             },
         )
@@ -482,7 +479,7 @@ private fun CineSlateOverlays(
             userPrefs = userPrefs,
             cloudAuthState = cloudAuthState,
             productions = productions,
-            activeProductionId = activeProductionId,
+            activeProductionId = activeProduction?.id ?: 0L,
             onDismiss = { viewModel.setShowStudioSheet(false) },
             onSelectProduction = viewModel::selectProduction,
             onLaunchPurchase = { sku -> if (activity != null) viewModel.launchPurchase(activity, sku) },
