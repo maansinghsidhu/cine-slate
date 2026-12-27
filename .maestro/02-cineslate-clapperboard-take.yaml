@@ -37,7 +37,7 @@ appId: com.northfield.cineslate
     id: "slate_take_inc"
 - scrollUntilVisible:
     element:
-      id: "clapperboard_canvas"
+      id: "slate_take_value"
     direction: UP
 - assertVisible: "03"
 - takeScreenshot: "02-slate-take-logged"
