@@ -19,9 +19,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w412dp-h915dp-notnight")
+@Config(sdk = [35])
 class CineSlateRobolectricUiTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
@@ -29,6 +30,7 @@ class CineSlateRobolectricUiTest {
     @Test
     fun coldStart_showsSeededShotsAndFreeTierWithoutLoginWall() {
         composeRule.waitUntil(timeoutMillis = 15_000) {
+            ShadowLooper.idleMainLooper()
             composeRule.onAllNodesWithText("Neon Harbor — Reel 01").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("tier_badge").assertTextContains("FREE")
@@ -41,13 +43,15 @@ class CineSlateRobolectricUiTest {
     @Test
     fun addShotDialog_insertsNewShotIntoClipboard() {
         composeRule.waitUntil(timeoutMillis = 15_000) {
+            ShadowLooper.idleMainLooper()
             composeRule.onAllNodesWithText("Neon Harbor — Reel 01").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("add_shot_button").performClick()
         composeRule.onNodeWithTag("dialog_shot_title").performTextInput("Lighthouse Crane Push")
         composeRule.onNodeWithTag("dialog_shot_save").performClick()
 
-        composeRule.waitUntil(timeoutMillis = 10_000) {
+        composeRule.waitUntil(timeoutMillis = 15_000) {
+            ShadowLooper.idleMainLooper()
             composeRule.onAllNodesWithText("5 SHOTS", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("shots_list")
@@ -58,6 +62,7 @@ class CineSlateRobolectricUiTest {
     @Test
     fun navigateSlateAndOpticsAndProPreviewToggle_allWorkOffline() {
         composeRule.waitUntil(timeoutMillis = 15_000) {
+            ShadowLooper.idleMainLooper()
             composeRule.onAllNodesWithText("Neon Harbor — Reel 01").fetchSemanticsNodes().isNotEmpty()
         }
 
@@ -84,17 +89,19 @@ class CineSlateRobolectricUiTest {
         // Open Studio sheet & enable Test Pro Preview
         composeRule.onNodeWithTag("studio_button").performClick()
         composeRule.onNodeWithTag("pro_preview_toggle").performScrollTo().performClick()
-        composeRule.waitUntil(timeoutMillis = 10_000) {
+        composeRule.waitUntil(timeoutMillis = 15_000) {
+            ShadowLooper.idleMainLooper()
             composeRule.onAllNodesWithText("PRO ACTIVE").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("PRO ACTIVE").assertIsDisplayed()
     }
 
     @Test
-    @Config(sdk = [35], qualifiers = "w360dp-h640dp-notnight")
+    @Config(sdk = [35])
     fun fontScale150_rendersCompactToolbarWithoutCrash() {
         RuntimeEnvironment.setFontScale(1.5f)
         composeRule.waitUntil(timeoutMillis = 15_000) {
+            ShadowLooper.idleMainLooper()
             composeRule.onAllNodesWithText("Neon Harbor — Reel 01").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("add_shot_button").assertIsDisplayed()

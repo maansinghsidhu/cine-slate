@@ -1,5 +1,6 @@
 package com.northfield.cineslate.service
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
@@ -35,8 +36,13 @@ class ClapperboardTileService : TileService() {
             )
             startActivityAndCollapse(pending)
         } else {
-            @Suppress("DEPRECATION")
-            startActivityAndCollapse(intent)
+            launchLegacyCollapsed(intent)
         }
+    }
+
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    @Suppress("DEPRECATION")
+    private fun launchLegacyCollapsed(intent: Intent) {
+        startActivityAndCollapse(intent)
     }
 }

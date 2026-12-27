@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import java.util.WeakHashMap
 
 @Database(
     entities = [
@@ -20,16 +21,19 @@ abstract class CineSlateDatabase : RoomDatabase() {
     abstract fun dao(): CineSlateDao
 
     companion object {
-        @Volatile
-        private var instance: CineSlateDatabase? = null
+        private val instances = WeakHashMap<Context, CineSlateDatabase>()
 
-        fun getInstance(context: Context): CineSlateDatabase =
-            instance ?: synchronized(this) {
-                instance ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    CineSlateDatabase::class.java,
-                    "cineslate_production.db",
-                ).build().also { instance = it }
+        fun getInstance(context: Context): CineSlateDatabase {
+            val appContext = context.applicationContext ?: context
+            return synchronized(this) {
+                instances.getOrPut(appContext) {
+                    Room.databaseBuilder(
+                        appContext,
+                        CineSlateDatabase::class.java,
+                        "cineslate_production.db",
+                    ).build()
+                }
             }
+        }
     }
 }

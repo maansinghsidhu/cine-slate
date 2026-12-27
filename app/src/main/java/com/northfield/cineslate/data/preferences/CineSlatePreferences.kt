@@ -2,21 +2,33 @@ package com.northfield.cineslate.data.preferences
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
+import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import java.util.WeakHashMap
 
-private val Context.cineSlateDataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "cineslate_prefs",
-)
+private val cineDataStoreLock = Any()
+private val cineDataStoreByAppContext = WeakHashMap<Context, DataStore<Preferences>>()
+
+private fun getCineSlateDataStore(context: Context): DataStore<Preferences> {
+    val appContext = context.applicationContext ?: context
+    return synchronized(cineDataStoreLock) {
+        cineDataStoreByAppContext.getOrPut(appContext) {
+            PreferenceDataStoreFactory.create(
+                produceFile = { appContext.preferencesDataStoreFile("cineslate_prefs") },
+            )
+        }
+    }
+}
 
 enum class ThemePreference(val label: String) {
     SYSTEM("System"),
@@ -41,7 +53,7 @@ data class UserPrefsSnapshot(
 )
 
 class CineSlatePreferences(private val context: Context) {
-    private val dataStore = context.cineSlateDataStore
+    private val dataStore = getCineSlateDataStore(context)
 
     val preferencesFlow: Flow<UserPrefsSnapshot> = dataStore.data.map { prefs ->
         UserPrefsSnapshot(
