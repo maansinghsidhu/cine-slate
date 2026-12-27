@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CineSlate</string>
+    <string name="tile_clapper_label">Claquete Digital</string>
+    <string name="widget_description">Progresso da filmagem, próxima configuração de câmera e lançamento da Claquete Digital em 1 toque.</string>
+    <string name="shortcut_slate_short">Claquete Digital</string>
+    <string name="shortcut_slate_long">Abrir Claquete Digital</string>
+    <string name="shortcut_optics_short">FoV de Lentes</string>
+    <string name="shortcut_optics_long">Abrir Calculadora de FoV</string>
+    <string name="shortcut_prompter_short">Prompter</string>
+    <string name="shortcut_prompter_long">Abrir Teleprompter de Roteiro</string>
+
+    <string name="nav_shots">Planos</string>
+    <string name="nav_slate">Claquete</string>
+    <string name="nav_optics">Óptica</string>
+    <string name="nav_prompter">Prompter</string>
+
+    <string name="action_add_shot">Adicionar Plano</string>
+    <string name="action_parse_script">Divisão de Roteiro</string>
+    <string name="action_export_csv">Exportar CSV</string>
+    <string name="action_export_pdf">Folha de Chamada PDF</string>
+    <string name="action_clap_roll">Clap &amp; Roll</string>
+    <string name="action_cut_log">Cortar e Registrar Take</string>
+    <string name="action_roll_prompt">Iniciar Prompter</string>
+    <string name="action_pause_prompt">Pausar</string>
+    <string name="action_pip_hud">HUD PiP</string>
+    <string name="action_restore_purchases">Restaurar Compras</string>
+    <string name="action_sign_in_google">Entrar com o Google</string>
+    <string name="action_sync_now">Sincronizar Produção</string>
+
+    <string name="tier_free">Nível Gratuito</string>
+    <string name="tier_pro">Pro Ativo</string>
+    <string name="studio_title">CineSlate Studio &amp; Pro</string>
+    <string name="privacy_policy_label">Política de Privacidade e Garantia Offline</string>
+</resources>

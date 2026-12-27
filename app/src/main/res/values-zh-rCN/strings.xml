@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CineSlate</string>
+    <string name="tile_clapper_label">数字场记板</string>
+    <string name="widget_description">拍摄进度、下一个机位设置与一键数字场记板启动。</string>
+    <string name="shortcut_slate_short">数字场记板</string>
+    <string name="shortcut_slate_long">打开数字场记板</string>
+    <string name="shortcut_optics_short">镜头视角</string>
+    <string name="shortcut_optics_long">打开镜头视场角计算器</string>
+    <string name="shortcut_prompter_short">提词器</string>
+    <string name="shortcut_prompter_long">打开剧本提词器</string>
+
+    <string name="nav_shots">镜头</string>
+    <string name="nav_slate">场记板</string>
+    <string name="nav_optics">光学</string>
+    <string name="nav_prompter">提词器</string>
+
+    <string name="action_add_shot">添加镜头</string>
+    <string name="action_parse_script">剧本场次分解</string>
+    <string name="action_export_csv">导出 CSV</string>
+    <string name="action_export_pdf">PDF 通告单</string>
+    <string name="action_clap_roll">Clap &amp; Roll</string>
+    <string name="action_cut_log">切卡与记录一条</string>
+    <string name="action_roll_prompt">开始滚动</string>
+    <string name="action_pause_prompt">暂停</string>
+    <string name="action_pip_hud">画中画 HUD</string>
+    <string name="action_restore_purchases">恢复购买</string>
+    <string name="action_sign_in_google">使用 Google 登录</string>
+    <string name="action_sync_now">立即同步拍摄</string>
+
+    <string name="tier_free">免费版</string>
+    <string name="tier_pro">Pro 已激活</string>
+    <string name="studio_title">CineSlate Studio &amp; Pro</string>
+    <string name="privacy_policy_label">隐私政策与离线保证</string>
+</resources>

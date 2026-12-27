@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CineSlate</string>
+    <string name="tile_clapper_label">Clapier Numérique</string>
+    <string name="widget_description">Progression du tournage, configuration caméra et lancement du Clapier Numérique en 1 geste.</string>
+    <string name="shortcut_slate_short">Clapier Numérique</string>
+    <string name="shortcut_slate_long">Ouvrir le Clapier Numérique</string>
+    <string name="shortcut_optics_short">FoV Objectif</string>
+    <string name="shortcut_optics_long">Ouvrir le Calculateur de FoV</string>
+    <string name="shortcut_prompter_short">Prompteur</string>
+    <string name="shortcut_prompter_long">Ouvrir le Prompteur de Scénario</string>
+
+    <string name="nav_shots">Plans</string>
+    <string name="nav_slate">Clap</string>
+    <string name="nav_optics">Optique</string>
+    <string name="nav_prompter">Prompteur</string>
+
+    <string name="action_add_shot">Ajouter un Plan</string>
+    <string name="action_parse_script">Dépouillement de Scénario</string>
+    <string name="action_export_csv">Exporter en CSV</string>
+    <string name="action_export_pdf">Feuille de Service PDF</string>
+    <string name="action_clap_roll">Clap &amp; Roll</string>
+    <string name="action_cut_log">Couper et Enregistrer la Prise</string>
+    <string name="action_roll_prompt">Lancer le Prompteur</string>
+    <string name="action_pause_prompt">Pause</string>
+    <string name="action_pip_hud">HUD PiP</string>
+    <string name="action_restore_purchases">Restaurer les Achats</string>
+    <string name="action_sign_in_google">Se connecter avec Google</string>
+    <string name="action_sync_now">Synchroniser le Tournage</string>
+
+    <string name="tier_free">Niveau Gratuit</string>
+    <string name="tier_pro">Pro Actif</string>
+    <string name="studio_title">CineSlate Studio &amp; Pro</string>
+    <string name="privacy_policy_label">Politique de Confidentialité et Garantie Offline</string>
+</resources>

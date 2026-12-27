@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CineSlate</string>
+    <string name="tile_clapper_label">Papan Klapper Digital</string>
+    <string name="widget_description">Progres pengambilan gambar, setup kamera berikutnya, dan peluncuran Papan Klapper 1 ketukan.</string>
+    <string name="shortcut_slate_short">Klapper Digital</string>
+    <string name="shortcut_slate_long">Buka Papan Klapper Digital</string>
+    <string name="shortcut_optics_short">FoV Lensa</string>
+    <string name="shortcut_optics_long">Buka Kalkulator FoV Lensa</string>
+    <string name="shortcut_prompter_short">Prompter</string>
+    <string name="shortcut_prompter_long">Buka Teleprompter Skrip</string>
+
+    <string name="nav_shots">Daftar Shot</string>
+    <string name="nav_slate">Klapper</string>
+    <string name="nav_optics">Optik</string>
+    <string name="nav_prompter">Prompter</string>
+
+    <string name="action_add_shot">Tambah Shot</string>
+    <string name="action_parse_script">Rincian Skrip</string>
+    <string name="action_export_csv">Ekspor CSV</string>
+    <string name="action_export_pdf">Lembar Panggilan PDF</string>
+    <string name="action_clap_roll">Clap &amp; Roll</string>
+    <string name="action_cut_log">Potong &amp; Catat Take</string>
+    <string name="action_roll_prompt">Mulai Prompter</string>
+    <string name="action_pause_prompt">Jeda</string>
+    <string name="action_pip_hud">HUD PiP</string>
+    <string name="action_restore_purchases">Pulihkan Pembelian</string>
+    <string name="action_sign_in_google">Masuk dengan Google</string>
+    <string name="action_sync_now">Sinkronkan Syuting</string>
+
+    <string name="tier_free">Tingkat Gratis</string>
+    <string name="tier_pro">Pro Aktif</string>
+    <string name="studio_title">CineSlate Studio &amp; Pro</string>
+    <string name="privacy_policy_label">Kebijakan Privasi &amp; Jaminan Offline</string>
+</resources>

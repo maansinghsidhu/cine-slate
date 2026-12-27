@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CineSlate</string>
+    <string name="tile_clapper_label">Digitaler Klapper</string>
+    <string name="widget_description">Drehfortschritt, nächstes Kamera-Setup und Digitaler Klapper mit 1 Tipp starten.</string>
+    <string name="shortcut_slate_short">Digitaler Klapper</string>
+    <string name="shortcut_slate_long">Digitalen Klapper öffnen</string>
+    <string name="shortcut_optics_short">Objektiv FoV</string>
+    <string name="shortcut_optics_long">Objektiv-FoV-Rechner öffnen</string>
+    <string name="shortcut_prompter_short">Prompter</string>
+    <string name="shortcut_prompter_long">Skript-Teleprompter öffnen</string>
+
+    <string name="nav_shots">Einstellungen</string>
+    <string name="nav_slate">Klapper</string>
+    <string name="nav_optics">Optik</string>
+    <string name="nav_prompter">Prompter</string>
+
+    <string name="action_add_shot">Einstellung Hinzufügen</string>
+    <string name="action_parse_script">Skript-Analyse</string>
+    <string name="action_export_csv">CSV Exportieren</string>
+    <string name="action_export_pdf">PDF Dispo-Liste</string>
+    <string name="action_clap_roll">Clap &amp; Roll</string>
+    <string name="action_cut_log">Take Schneiden &amp; Protokollieren</string>
+    <string name="action_roll_prompt">Prompter Starten</string>
+    <string name="action_pause_prompt">Pause</string>
+    <string name="action_pip_hud">PiP HUD</string>
+    <string name="action_restore_purchases">Käufe Wiederherstellen</string>
+    <string name="action_sign_in_google">Mit Google Anmelden</string>
+    <string name="action_sync_now">Dreh Jetzt Synchronisieren</string>
+
+    <string name="tier_free">Kostenlose Stufe</string>
+    <string name="tier_pro">Pro Aktiv</string>
+    <string name="studio_title">CineSlate Studio &amp; Pro</string>
+    <string name="privacy_policy_label">Datenschutz &amp; Offline-Garantie</string>
+</resources>
