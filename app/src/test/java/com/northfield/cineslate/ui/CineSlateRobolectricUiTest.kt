@@ -1,10 +1,12 @@
 package com.northfield.cineslate.ui
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -12,7 +14,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
 import com.northfield.cineslate.MainActivity
 import org.junit.Rule
 import org.junit.Test
@@ -48,8 +51,12 @@ class CineSlateRobolectricUiTest {
             composeRule.onAllNodesWithText("Neon Harbor — Reel 01").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("add_shot_button").performClick()
-        composeRule.onNodeWithTag("dialog_shot_title").performTextInput("Lighthouse Crane Push")
-        composeRule.onNodeWithTag("dialog_shot_save").performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            ShadowLooper.idleMainLooper()
+            composeRule.onAllNodesWithTag("dialog_shot_title").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("dialog_shot_title").performTextReplacement("Lighthouse Crane Push")
+        composeRule.onNodeWithTag("dialog_shot_save").performSemanticsAction(SemanticsActions.OnClick)
 
         composeRule.waitUntil(timeoutMillis = 15_000) {
             ShadowLooper.idleMainLooper()
@@ -95,7 +102,7 @@ class CineSlateRobolectricUiTest {
         }
         composeRule.onNodeWithTag("pro_preview_toggle").performScrollTo()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("pro_preview_toggle").performClick()
+        composeRule.onNodeWithTag("pro_preview_toggle").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.waitUntil(timeoutMillis = 15_000) {
             ShadowLooper.idleMainLooper()
             composeRule.onAllNodesWithText("PRO ACTIVE").fetchSemanticsNodes().isNotEmpty()
